@@ -2,6 +2,14 @@ export type SkillType = 'Reading' | 'Listening' | 'Writing' | 'Speaking';
 
 export type AccentType = 'en-GB' | 'en-US';
 
+export type NeuralVoiceId =
+  | 'en-GB-SoniaNeural'
+  | 'en-GB-RyanNeural'
+  | 'en-US-AvaMultilingualNeural'
+  | 'en-US-AndrewMultilingualNeural';
+
+export type SpeechSpeed = 'normal' | 'slow';
+
 export interface CardSource {
   book: string;
   test: string;

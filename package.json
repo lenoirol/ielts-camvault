@@ -10,7 +10,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@andresaya/edge-tts": "^1.9.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/functions": "^4.0.9",
     "lucide-react": "^1.97.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

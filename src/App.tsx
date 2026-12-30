@@ -34,7 +34,16 @@ export function App() {
 
   const { theme, toggleTheme } = useTheme();
   const { sfxEnabled, toggleSfx, playSfx } = useSfx();
-  const { accent, setAccent, speak, speakingKey } = useSpeech();
+  const {
+    accent,
+    setAccent,
+    activeVoice,
+    selectVoice,
+    speed,
+    toggleSpeed,
+    speak,
+    speakingKey,
+  } = useSpeech();
   const {
     isStandalone,
     isIos,
@@ -120,6 +129,19 @@ export function App() {
         dueCount={stats.dueToday}
         accent={accent}
         onChangeAccent={setAccent}
+        activeVoice={activeVoice}
+        onSelectVoice={(voiceId) => {
+          selectVoice(voiceId);
+          showToast('Đã đổi giọng đọc Neural HD');
+        }}
+        speechSpeed={speed}
+        onToggleSpeed={toggleSpeed}
+        onPreviewVoice={() =>
+          speak(
+            'Humans are finely attuned to noise, and for good reason.',
+            'voice-preview'
+          )
+        }
         theme={theme}
         onToggleTheme={toggleTheme}
         sfxEnabled={sfxEnabled}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  Check,
   Download,
   FileText,
   GraduationCap,
@@ -17,8 +18,9 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { SfxType } from '../hooks/useSfx';
+import { NEURAL_VOICE_OPTIONS } from '../hooks/useSpeech';
 import type { ThemeMode } from '../hooks/useTheme';
-import type { AccentType, ActiveView } from '../types/vocab';
+import type { AccentType, ActiveView, NeuralVoiceId, SpeechSpeed } from '../types/vocab';
 
 interface HeaderProps {
   activeView: ActiveView;
@@ -26,6 +28,11 @@ interface HeaderProps {
   dueCount: number;
   accent: AccentType;
   onChangeAccent: (accent: AccentType) => void;
+  activeVoice: NeuralVoiceId;
+  onSelectVoice: (voiceId: NeuralVoiceId) => void;
+  speechSpeed: SpeechSpeed;
+  onToggleSpeed: () => void;
+  onPreviewVoice: () => void;
   theme: ThemeMode;
   onToggleTheme: () => void;
   sfxEnabled: boolean;
@@ -45,6 +52,11 @@ export function Header({
   dueCount,
   accent,
   onChangeAccent,
+  activeVoice,
+  onSelectVoice,
+  speechSpeed,
+  onToggleSpeed,
+  onPreviewVoice,
   theme,
   onToggleTheme,
   sfxEnabled,
@@ -158,9 +170,9 @@ export function Header({
 
           {/* Clean Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* UK / US Accent Pill */}
+            {/* UK / US Neural Accent Pill */}
             <div
-              title="Chọn giọng phát âm Anh-Anh hoặc Anh-Mỹ"
+              title="Chọn giọng Neural HD Anh-Anh hoặc Anh-Mỹ"
               className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs"
             >
               <button
@@ -171,7 +183,7 @@ export function Header({
                 }}
                 className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
                   accent === 'en-GB'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--fg)] font-semibold'
+                    ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--fg)]'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -185,7 +197,7 @@ export function Header({
                 }}
                 className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
                   accent === 'en-US'
-                    ? 'bg-[var(--surface-subtle)] text-[var(--fg)] font-semibold'
+                    ? 'bg-[var(--surface-subtle)] font-semibold text-[var(--fg)]'
                     : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
                 }`}
               >
@@ -207,7 +219,7 @@ export function Header({
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {/* Quiet More Menu (Backup, SFX, PWA Install) */}
+            {/* Quiet More Menu (Neural Voice Picker, Speed, Backup, SFX, PWA) */}
             <div ref={menuRef} className="relative">
               <button
                 type="button"
@@ -215,24 +227,78 @@ export function Header({
                   onPlaySfx('click');
                   setMenuOpen((prev) => !prev);
                 }}
-                aria-label="Tùy chọn & Sao lưu"
-                title="Sao lưu, Âm thanh & Cài đặt App"
+                aria-label="Giọng đọc HD & Tùy chọn"
+                title="Chọn giọng đọc Neural HD, Tốc độ & Sao lưu"
                 className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
               >
                 <MoreHorizontal className="h-4 w-4" />
               </button>
 
               {menuOpen && (
-                <div className="ed-card absolute right-0 mt-2 w-56 py-1.5 shadow-lg">
+                <div className="ed-card absolute right-0 mt-2 w-68 py-2 shadow-lg">
+                  <div className="px-3.5 pb-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold text-[var(--fg-muted)]">
+                        Giọng đọc Neural HD
+                      </span>
+                      <button
+                        type="button"
+                        onClick={onPreviewVoice}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sage)] hover:underline"
+                      >
+                        <Volume2 className="h-3 w-3" />
+                        Nghe thử
+                      </button>
+                    </div>
+                  </div>
+
+                  {NEURAL_VOICE_OPTIONS.map((v) => {
+                    const isSelected = activeVoice === v.id;
+                    return (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => {
+                          onPlaySfx('click');
+                          onSelectVoice(v.id);
+                        }}
+                        className="flex w-full items-center justify-between px-3.5 py-1.5 text-left hover:bg-[var(--surface-subtle)]"
+                      >
+                        <div>
+                          <div className="text-[13px] font-medium text-[var(--fg)]">
+                            {v.label}
+                          </div>
+                          <div className="text-[11px] text-[var(--fg-muted)]">{v.desc}</div>
+                        </div>
+                        {isSelected && <Check className="h-4 w-4 text-[var(--sage)]" />}
+                      </button>
+                    );
+                  })}
+
+                  <div className="my-1.5 border-t border-[var(--border)]" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPlaySfx('click');
+                      onToggleSpeed();
+                    }}
+                    className="flex w-full items-center justify-between px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    <span>Tốc độ phát âm</span>
+                    <span className="rounded bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--fg-secondary)]">
+                      {speechSpeed === 'normal' ? 'Chuẩn (1.0x)' : 'Chậm rõ (0.85x)'}
+                    </span>
+                  </button>
+
                   <button
                     type="button"
                     onClick={() => {
                       onToggleSfx();
-                      setMenuOpen(false);
                     }}
                     className="flex w-full items-center justify-between px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
                   >
-                    <span className="flex items-center gap-2.5">
+                    <span className="flex items-center gap-2">
                       {sfxEnabled ? (
                         <Volume2 className="h-4 w-4 text-[var(--fg-secondary)]" />
                       ) : (
@@ -260,7 +326,7 @@ export function Header({
                     </button>
                   )}
 
-                  <div className="my-1 border-t border-[var(--border)]" />
+                  <div className="my-1.5 border-t border-[var(--border)]" />
 
                   <button
                     type="button"
@@ -298,7 +364,7 @@ export function Header({
                 onPlaySfx('click');
                 onOpenNewCard();
               }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[13px] font-medium text-[var(--accent-fg)] transition opacity-95 hover:opacity-100"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[13px] font-medium text-[var(--accent-fg)] opacity-95 transition hover:opacity-100"
             >
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Thêm thẻ</span>

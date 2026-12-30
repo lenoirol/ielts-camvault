@@ -1,12 +1,46 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { GET as handleTtsGet } from './api/tts.ts';
+
+function localTtsApiPlugin(): Plugin {
+  return {
+    name: 'local-neural-tts-api',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url?.startsWith('/api/tts')) {
+          return next();
+        }
+        try {
+          const fullUrl = `http://${req.headers.host ?? 'localhost:5173'}${req.url}`;
+          const webReq = new Request(fullUrl, { method: req.method ?? 'GET' });
+          const webRes = await handleTtsGet(webReq);
+
+          res.statusCode = webRes.status;
+          webRes.headers.forEach((value, key) => {
+            res.setHeader(key, value);
+          });
+
+          const buf = Buffer.from(await webRes.arrayBuffer());
+          res.end(buf);
+        } catch (err) {
+          console.error('Local TTS middleware error:', err);
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'Local TTS middleware failed' }));
+        }
+      });
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    localTtsApiPlugin(),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
@@ -70,6 +104,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
