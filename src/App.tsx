@@ -5,17 +5,29 @@ import { ImportModal } from './components/ImportModal';
 import { LibraryView } from './components/LibraryView';
 import { ParaphraseMatchView } from './components/ParaphraseMatchView';
 import { PassageReaderView } from './components/PassageReaderView';
+import { PwaInstallModal } from './components/PwaInstallModal';
 import { ReviewClozeView } from './components/ReviewClozeView';
+import { usePwaInstall } from './hooks/usePwaInstall';
 import { useSfx } from './hooks/useSfx';
 import { useSpeech } from './hooks/useSpeech';
 import { useTheme } from './hooks/useTheme';
 import { useVocabVault } from './hooks/useVocabVault';
 import type { ActiveView, VocabCard, VocabCardDraft } from './types/vocab';
 
+function getInitialViewFromUrl(): ActiveView {
+  if (typeof window === 'undefined') return 'library';
+  const param = new URLSearchParams(window.location.search).get('view');
+  if (param === 'reader' || param === 'review' || param === 'match' || param === 'library') {
+    return param;
+  }
+  return 'library';
+}
+
 export function App() {
-  const [activeView, setActiveView] = useState<ActiveView>('library');
+  const [activeView, setActiveView] = useState<ActiveView>(getInitialViewFromUrl);
   const [isCardModalOpen, setIsCardModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isPwaModalOpen, setIsPwaModalOpen] = useState(false);
   const [editingCard, setEditingCard] = useState<VocabCard | null>(null);
   const [prefillDraft, setPrefillDraft] = useState<Partial<VocabCardDraft> | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -23,6 +35,14 @@ export function App() {
   const { theme, toggleTheme } = useTheme();
   const { sfxEnabled, toggleSfx, playSfx } = useSfx();
   const { accent, setAccent, speak, speakingKey } = useSpeech();
+  const {
+    isStandalone,
+    isIos,
+    isOnline,
+    canNativeInstall,
+    triggerNativeInstall,
+  } = usePwaInstall();
+
   const {
     cards,
     dueCards,
@@ -80,8 +100,20 @@ export function App() {
     showToast(`ĐÃ XUẤT ${cards.length} THẺ RA FILE JSON`);
   };
 
+  const handleOpenPwaInstall = async () => {
+    if (canNativeInstall) {
+      const accepted = await triggerNativeInstall();
+      if (accepted) {
+        playSfx('fanfare');
+        showToast('ĐÃ CÀI ĐẶT CAMVAULT PWA!');
+      }
+      return;
+    }
+    setIsPwaModalOpen(true);
+  };
+
   return (
-    <div className="min-h-screen pb-24 md:pb-14">
+    <div className="pb-safe-main min-h-dvh">
       <Header
         activeView={activeView}
         onChangeView={setActiveView}
@@ -96,9 +128,12 @@ export function App() {
         onOpenNewCard={handleOpenNewCard}
         onExportJson={handleExport}
         onOpenImportModal={() => setIsImportModalOpen(true)}
+        isStandalone={isStandalone}
+        isOnline={isOnline}
+        onOpenPwaModal={handleOpenPwaInstall}
       />
 
-      <main className="mx-auto max-w-6xl px-3 pt-5 sm:px-6 sm:pt-7">
+      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-7">
         {isLoading ? (
           <div className="nb-surface py-16 text-center font-mono-code text-xs font-extrabold uppercase">
             ĐANG TẢI KHO LƯU TRỮ CAMVAULT...
@@ -174,8 +209,22 @@ export function App() {
         onPlaySfx={playSfx}
       />
 
+      <PwaInstallModal
+        isOpen={isPwaModalOpen}
+        onClose={() => setIsPwaModalOpen(false)}
+        isIos={isIos}
+        canNativeInstall={canNativeInstall}
+        onTriggerNativeInstall={triggerNativeInstall}
+        onPlaySfx={playSfx}
+      />
+
       {toast && (
-        <div className="fixed right-3 bottom-20 z-50 border-[3px] border-[#111111] bg-[#FFE600] px-4 py-2.5 font-mono-code text-xs font-extrabold text-[#111111] shadow-[4px_4px_0px_0px_#111111] md:right-6 md:bottom-6">
+        <div
+          style={{
+            bottom: 'calc(4.6rem + env(safe-area-inset-bottom))',
+          }}
+          className="fixed right-3 z-50 border-[3px] border-[#111111] bg-[#FFE600] px-4 py-2.5 font-mono-code text-xs font-extrabold text-[#111111] shadow-[4px_4px_0px_0px_#111111] md:right-6 md:!bottom-6"
+        >
           ■ {toast}
         </div>
       )}

@@ -436,40 +436,77 @@ export function PassageReaderView({
         </section>
       )}
 
-      {/* Brutalist Floating Highlighter Action Stamp */}
+      {/* Desktop Floating Stamp + Mobile Thumb-Docked Capture Bar (avoids iOS/Android native Copy menu collision) */}
       {popover && mode === 'read' && (
-        <div
-          style={{
-            position: 'fixed',
-            left: `${popover.x}px`,
-            top: `${popover.y}px`,
-            transform: popover.placeBelow
-              ? 'translate(-50%, 0)'
-              : 'translate(-50%, -100%)',
-          }}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-          className="z-50 flex items-center border-[3px] border-[#111111] bg-[#FFE600] text-[#111111] shadow-[5px_5px_0px_0px_#111111]"
-        >
-          <button
-            type="button"
-            onClick={triggerCreateCard}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono-code text-xs font-extrabold uppercase hover:bg-[#7BF1A8]"
+        <>
+          {/* Desktop cursor popover */}
+          <div
+            style={{
+              position: 'fixed',
+              left: `${popover.x}px`,
+              top: `${popover.y}px`,
+              transform: popover.placeBelow
+                ? 'translate(-50%, 0)'
+                : 'translate(-50%, -100%)',
+            }}
+            onMouseDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            className="z-50 hidden items-center border-[3px] border-[#111111] bg-[#FFE600] text-[#111111] shadow-[5px_5px_0px_0px_#111111] sm:flex"
           >
-            <PlusCircle className="h-4 w-4 stroke-[2.5]" />
-            <span>TẠO THẺ TỪ CỤM NÀY</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSpeak(popover.phrase, 'reader-selection')}
-            title="Nghe phát âm cụm bôi đen"
-            className="border-l-2 border-[#111111] bg-white px-2.5 py-2 text-[#111111] hover:bg-[#7CC4FF]"
+            <button
+              type="button"
+              onClick={triggerCreateCard}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono-code text-xs font-extrabold uppercase hover:bg-[#7BF1A8]"
+            >
+              <PlusCircle className="h-4 w-4 stroke-[2.5]" />
+              <span>TẠO THẺ TỪ CỤM NÀY</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSpeak(popover.phrase, 'reader-selection')}
+              title="Nghe phát âm cụm bôi đen"
+              className="border-l-2 border-[#111111] bg-white px-2.5 py-2 text-[#111111] hover:bg-[#7CC4FF]"
+            >
+              <Volume2 className="h-4 w-4 stroke-[2.5]" />
+            </button>
+          </div>
+
+          {/* Mobile PWA docked thumb capture bar right above bottom nav */}
+          <div
+            style={{
+              bottom: 'calc(4.35rem + env(safe-area-inset-bottom))',
+            }}
+            className="fixed inset-x-3 z-40 flex items-center justify-between gap-2 border-[3px] border-[#111111] bg-[#FFE600] p-2.5 text-[#111111] shadow-[5px_5px_0px_0px_#111111] sm:hidden"
           >
-            <Volume2 className="h-4 w-4 stroke-[2.5]" />
-          </button>
-        </div>
+            <div className="min-w-0 flex-1">
+              <div className="font-mono-code text-[9px] font-extrabold uppercase">
+                ĐÃ BÔI ĐEN CỤM TỪ:
+              </div>
+              <div className="font-display truncate text-sm font-bold">
+                “{popover.phrase}”
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onSpeak(popover.phrase, 'reader-selection-mobile')}
+                className="flex h-10 w-10 items-center justify-center border-2 border-[#111111] bg-white text-[#111111]"
+              >
+                <Volume2 className="h-4 w-4 stroke-[2.5]" />
+              </button>
+              <button
+                type="button"
+                onClick={triggerCreateCard}
+                className="inline-flex h-10 items-center gap-1 border-2 border-[#111111] bg-[#7BF1A8] px-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
+              >
+                <PlusCircle className="h-4 w-4 stroke-[2.5]" />
+                TẠO THẺ
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

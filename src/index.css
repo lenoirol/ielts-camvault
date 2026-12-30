@@ -32,17 +32,49 @@
 }
 
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-desk);
     background-image: radial-gradient(var(--dot-grid) 1.15px, transparent 1.15px);
     background-size: 20px 20px;
     color: var(--ink);
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+  }
+
+  button,
+  select,
+  a {
+    touch-action: manipulation;
   }
 
   ::selection {
     background-color: #ffe600;
     color: #111111;
+  }
+}
+
+/* Safe-area utilities for iOS Notch / Dynamic Island & Home Indicator */
+.pt-safe-header {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.pb-safe-dock {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.pb-safe-main {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 768px) {
+  .pb-safe-main {
+    padding-bottom: 3.5rem;
   }
 }
 

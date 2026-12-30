@@ -44,11 +44,11 @@ export function ImportModal({ isOpen, onClose, onImport, onPlaySfx }: ImportModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="nb-surface-lg w-full max-w-md overflow-hidden"
+        className="nb-surface-lg w-full max-w-md overflow-hidden border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] sm:border-[3px] sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[#7CC4FF] px-5 py-3.5 text-[#111111]">

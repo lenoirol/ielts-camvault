@@ -167,11 +167,11 @@ export function CardFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="nb-surface-lg max-h-[92vh] w-full max-w-2xl overflow-y-auto"
+        className="nb-surface-lg max-h-[92dvh] w-full max-w-2xl overflow-y-auto border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] sm:border-[3px] sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Brutalist Modal Banner */}
