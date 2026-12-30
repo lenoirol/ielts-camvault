@@ -1,9 +1,12 @@
+import { useEffect, useRef, useState } from 'react';
 import {
+  BookOpen,
   Download,
   FileText,
   GraduationCap,
   Layers,
   Moon,
+  MoreHorizontal,
   Plus,
   Shuffle,
   Smartphone,
@@ -54,193 +57,70 @@ export function Header({
   isOnline,
   onOpenPwaModal,
 }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [menuOpen]);
+
   const navItems: Array<{
     id: ActiveView;
-    code: string;
     label: string;
     shortLabel: string;
     icon: typeof Layers;
     badge?: number;
   }> = [
-    { id: 'library', code: '01', label: 'THƯ VIỆN', shortLabel: 'THƯ VIỆN', icon: Layers },
-    { id: 'reader', code: '02', label: 'ĐỌC & BÔI ĐEN', shortLabel: 'READER', icon: FileText },
+    { id: 'library', label: 'Thư viện', shortLabel: 'Thư viện', icon: Layers },
+    { id: 'reader', label: 'Đọc & Tạo thẻ', shortLabel: 'Đọc bài', icon: FileText },
     {
       id: 'review',
-      code: '03',
-      label: 'ÔN CLOZE',
-      shortLabel: 'ÔN CLOZE',
+      label: 'Ôn tập',
+      shortLabel: 'Ôn tập',
       icon: GraduationCap,
       badge: dueCount > 0 ? dueCount : undefined,
     },
-    { id: 'match', code: '04', label: 'NỐI TỪ', shortLabel: 'NỐI TỪ', icon: Shuffle },
+    { id: 'match', label: 'Nối từ', shortLabel: 'Nối từ', icon: Shuffle },
   ];
 
   return (
     <>
-      <header className="pt-safe-header sticky top-0 z-30 border-b-[3px] border-[var(--border-ink)] bg-[var(--bg-card)] pb-2.5 sm:pb-3">
-        <div className="mx-auto max-w-6xl px-3 sm:px-6">
-          {/* Top Masthead Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {/* Brand Stamp */}
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySfx('click');
-                onChangeView('library');
-              }}
-              className="group flex items-center gap-2 text-left"
-            >
-              <div className="flex h-9 items-center border-2 border-[var(--border-ink)] bg-[#FFE600] px-2 font-mono-code text-xs font-extrabold tracking-tight text-[#111111] shadow-[3px_3px_0px_0px_var(--shadow-ink)] sm:h-10 sm:px-2.5 sm:text-sm">
-                CAM//21
-              </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-sm font-bold tracking-tight uppercase sm:text-xl">
-                    CAMVAULT
-                  </span>
-                  {!isOnline && (
-                    <span
-                      title="Đang hoạt động ở chế độ Offline PWA"
-                      className="inline-flex items-center gap-1 border border-[#111111] bg-[#7BF1A8] px-1.5 py-0.5 font-mono-code text-[9px] font-extrabold text-[#111111]"
-                    >
-                      <WifiOff className="h-2.5 w-2.5" />
-                      OFFLINE
-                    </span>
-                  )}
-                </div>
-                <div className="hidden font-mono-code text-[11px] font-medium text-[var(--ink-muted)] sm:block">
-                  KHO LƯU TRỮ TỪ VỰNG &amp; PARAPHRASE CAMBRIDGE
-                </div>
-              </div>
-            </button>
-
-            {/* Hardware Controls Cluster */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              {/* Install PWA Button (hidden once already running as standalone installed app) */}
-              {!isStandalone && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPlaySfx('click');
-                    onOpenPwaModal();
-                  }}
-                  title="Cài đặt ứng dụng PWA lên điện thoại / màn hình chính"
-                  className="nb-btn flex h-9 items-center gap-1 bg-[#DFB8FF] px-2 font-mono-code text-[11px] font-extrabold text-[#111111] sm:px-2.5 sm:text-xs"
-                >
-                  <Smartphone className="h-3.5 w-3.5 stroke-[2.4]" />
-                  <span className="hidden xs:inline sm:inline">APP</span>
-                </button>
-              )}
-
-              {/* Accent Switch UK / US */}
-              <div
-                title="Chọn giọng đọc Anh-Anh (en-GB) hoặc Anh-Mỹ (en-US)"
-                className="flex h-9 items-center border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] p-0.5 shadow-[2px_2px_0px_0px_var(--shadow-ink)]"
-              >
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPlaySfx('toggleOn');
-                    onChangeAccent('en-GB');
-                  }}
-                  className={`h-full px-1.5 font-mono-code text-[11px] font-bold transition-colors sm:px-2 sm:text-xs ${
-                    accent === 'en-GB'
-                      ? 'bg-[#7CC4FF] text-[#111111]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  UK
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPlaySfx('toggleOff');
-                    onChangeAccent('en-US');
-                  }}
-                  className={`h-full px-1.5 font-mono-code text-[11px] font-bold transition-colors sm:px-2 sm:text-xs ${
-                    accent === 'en-US'
-                      ? 'bg-[#7CC4FF] text-[#111111]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  US
-                </button>
-              </div>
-
-              {/* SFX Toggle */}
-              <button
-                type="button"
-                onClick={onToggleSfx}
-                title={sfxEnabled ? 'Âm thanh hiệu ứng SFX: Đang BẬT' : 'Âm thanh hiệu ứng SFX: Đang TẮT'}
-                className={`nb-btn flex h-9 items-center gap-1 px-2 font-mono-code text-xs font-bold sm:px-2.5 ${
-                  sfxEnabled
-                    ? 'bg-[#7BF1A8] text-[#111111]'
-                    : 'bg-[var(--bg-subtle)] text-[var(--ink-muted)]'
-                }`}
-              >
-                {sfxEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">SFX</span>
-              </button>
-
-              {/* Export JSON */}
-              <button
-                type="button"
-                onClick={() => {
-                  onPlaySfx('click');
-                  onExportJson();
-                }}
-                title="Sao lưu dữ liệu ra file JSON"
-                className="nb-btn flex h-9 items-center gap-1 bg-[var(--bg-card)] px-2 font-mono-code text-xs font-bold sm:px-2.5"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">EXPORT</span>
-              </button>
-
-              {/* Import JSON */}
-              <button
-                type="button"
-                onClick={() => {
-                  onPlaySfx('click');
-                  onOpenImportModal();
-                }}
-                title="Khôi phục dữ liệu từ file JSON"
-                className="nb-btn flex h-9 items-center gap-1 bg-[var(--bg-card)] px-2 font-mono-code text-xs font-bold sm:px-2.5"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span className="hidden lg:inline">IMPORT</span>
-              </button>
-
-              {/* Theme Toggle */}
-              <button
-                type="button"
-                onClick={() => {
-                  onPlaySfx(theme === 'dark' ? 'toggleOn' : 'toggleOff');
-                  onToggleTheme();
-                }}
-                aria-label="Đổi chế độ Sáng / Tối"
-                title={theme === 'dark' ? 'Chuyển sang giao diện Giấy sáng' : 'Chuyển sang giao diện Đêm tối'}
-                className="nb-btn flex h-9 w-9 items-center justify-center bg-[var(--bg-card)]"
-              >
-                {theme === 'dark' ? <Sun className="h-4 w-4 text-[#FFE600]" /> : <Moon className="h-4 w-4" />}
-              </button>
-
-              {/* Primary Add Card CTA */}
-              <button
-                type="button"
-                onClick={() => {
-                  onPlaySfx('click');
-                  onOpenNewCard();
-                }}
-                className="nb-btn flex h-9 items-center gap-1 bg-[#FFE600] px-2.5 font-display text-xs font-bold tracking-wide text-[#111111] uppercase sm:gap-1.5 sm:px-3.5"
-              >
-                <Plus className="h-4 w-4 stroke-[2.5]" />
-                <span className="hidden sm:inline">THẺ MỚI</span>
-              </button>
+      <header className="pt-safe-header sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/92 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 pb-2.5 sm:px-6 sm:pb-3">
+          {/* Calm Brand */}
+          <button
+            type="button"
+            onClick={() => {
+              onPlaySfx('click');
+              onChangeView('library');
+            }}
+            className="flex items-center gap-2.5 text-left"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-fg)]">
+              <BookOpen className="h-4 w-4" />
             </div>
-          </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[15px] font-semibold tracking-tight text-[var(--fg)]">
+                CamVault
+              </span>
+              {!isOnline && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sage-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--sage)]">
+                  <WifiOff className="h-3 w-3" />
+                  Offline
+                </span>
+              )}
+            </div>
+          </button>
 
-          {/* Desktop Exposed Brutalist Navigation Bar */}
-          <nav className="mt-3 hidden grid-cols-4 gap-2.5 md:grid">
+          {/* Desktop Center Navigation */}
+          <nav className="hidden items-center gap-1 rounded-xl bg-[var(--surface-subtle)] p-1 md:flex">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = activeView === item.id;
@@ -252,28 +132,22 @@ export function Header({
                     onPlaySfx('click');
                     onChangeView(item.id);
                   }}
-                  className={`flex items-center justify-between px-3.5 py-2.5 text-left transition-all ${
+                  className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'nb-btn-pressed bg-[#FFE600] text-[#111111]'
-                      : 'nb-btn bg-[var(--bg-card)] text-[var(--ink)] hover:bg-[var(--bg-subtle)]'
+                      ? 'bg-[var(--surface)] text-[var(--fg)] shadow-2xs'
+                      : 'text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                   }`}
                 >
-                  <div className="flex items-center gap-2">
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && (
                     <span
-                      className={`font-mono-code text-xs font-extrabold ${
-                        isActive ? 'text-[#111111]' : 'text-[var(--ink-muted)]'
+                      className={`tabular-nums ml-0.5 rounded-full px-1.5 py-0.2 text-[11px] font-semibold ${
+                        isActive
+                          ? 'bg-[var(--amber-bg)] text-[var(--amber-ink)]'
+                          : 'bg-[var(--surface)] text-[var(--fg-secondary)]'
                       }`}
                     >
-                      {item.code}/
-                    </span>
-                    <Icon className="h-4 w-4 stroke-[2.2]" />
-                    <span className="font-display text-xs font-bold tracking-wide">
-                      {item.label}
-                    </span>
-                  </div>
-
-                  {item.badge !== undefined && (
-                    <span className="border-2 border-[#111111] bg-[#FF6B4A] px-1.5 py-0.5 font-mono-code text-[11px] font-extrabold text-[#111111]">
                       {item.badge}
                     </span>
                   )}
@@ -281,13 +155,162 @@ export function Header({
               );
             })}
           </nav>
+
+          {/* Clean Right Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* UK / US Accent Pill */}
+            <div
+              title="Chọn giọng phát âm Anh-Anh hoặc Anh-Mỹ"
+              className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 text-xs"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onPlaySfx('toggleOn');
+                  onChangeAccent('en-GB');
+                }}
+                className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                  accent === 'en-GB'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--fg)] font-semibold'
+                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                }`}
+              >
+                UK
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onPlaySfx('toggleOff');
+                  onChangeAccent('en-US');
+                }}
+                className={`rounded-md px-2 py-1 text-[11px] font-medium transition-colors ${
+                  accent === 'en-US'
+                    ? 'bg-[var(--surface-subtle)] text-[var(--fg)] font-semibold'
+                    : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
+                }`}
+              >
+                US
+              </button>
+            </div>
+
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                onPlaySfx(theme === 'dark' ? 'toggleOn' : 'toggleOff');
+                onToggleTheme();
+              }}
+              aria-label="Đổi chế độ Sáng / Tối"
+              title={theme === 'dark' ? 'Chuyển sang nền giấy sáng' : 'Chuyển sang nền tối dịu mắt'}
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+            >
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            {/* Quiet More Menu (Backup, SFX, PWA Install) */}
+            <div ref={menuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  onPlaySfx('click');
+                  setMenuOpen((prev) => !prev);
+                }}
+                aria-label="Tùy chọn & Sao lưu"
+                title="Sao lưu, Âm thanh & Cài đặt App"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </button>
+
+              {menuOpen && (
+                <div className="ed-card absolute right-0 mt-2 w-56 py-1.5 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onToggleSfx();
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center justify-between px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      {sfxEnabled ? (
+                        <Volume2 className="h-4 w-4 text-[var(--fg-secondary)]" />
+                      ) : (
+                        <VolumeX className="h-4 w-4 text-[var(--fg-muted)]" />
+                      )}
+                      Âm thanh chạm
+                    </span>
+                    <span className="text-xs text-[var(--fg-muted)]">
+                      {sfxEnabled ? 'Bật' : 'Tắt'}
+                    </span>
+                  </button>
+
+                  {!isStandalone && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onPlaySfx('click');
+                        setMenuOpen(false);
+                        onOpenPwaModal();
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                    >
+                      <Smartphone className="h-4 w-4 text-[var(--fg-secondary)]" />
+                      Cài ứng dụng ra màn hình
+                    </button>
+                  )}
+
+                  <div className="my-1 border-t border-[var(--border)]" />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPlaySfx('click');
+                      setMenuOpen(false);
+                      onExportJson();
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    <Download className="h-4 w-4 text-[var(--fg-secondary)]" />
+                    Sao lưu (Export JSON)
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onPlaySfx('click');
+                      setMenuOpen(false);
+                      onOpenImportModal();
+                    }}
+                    className="flex w-full items-center gap-2.5 px-3.5 py-2 text-left text-[13px] text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    <Upload className="h-4 w-4 text-[var(--fg-secondary)]" />
+                    Khôi phục (Import JSON)
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Add Card Button */}
+            <button
+              type="button"
+              onClick={() => {
+                onPlaySfx('click');
+                onOpenNewCard();
+              }}
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3 text-[13px] font-medium text-[var(--accent-fg)] transition opacity-95 hover:opacity-100"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Thêm thẻ</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Fixed Brutalist Bottom Dock with iOS Home-Indicator Safe Area */}
-      <nav className="pb-safe-dock fixed inset-x-0 bottom-0 z-30 border-t-[3px] border-[var(--border-ink)] bg-[var(--bg-card)] md:hidden">
-        <div className="grid grid-cols-4">
-          {navItems.map((item, idx) => {
+      {/* Mobile Bottom Tab Bar */}
+      <nav className="pb-safe-dock fixed inset-x-0 bottom-0 z-30 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-4 px-1 py-1">
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
@@ -298,25 +321,21 @@ export function Header({
                   onPlaySfx('click');
                   onChangeView(item.id);
                 }}
-                className={`relative flex h-15 flex-col items-center justify-center gap-1 px-1 transition-colors ${
-                  idx < 3 ? 'border-r-2 border-[var(--border-ink)]' : ''
-                } ${
+                className={`flex flex-col items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] transition-colors ${
                   isActive
-                    ? 'bg-[#FFE600] text-[#111111]'
-                    : 'bg-[var(--bg-card)] text-[var(--ink)] active:bg-[var(--bg-subtle)]'
+                    ? 'font-semibold text-[var(--fg)]'
+                    : 'font-medium text-[var(--fg-muted)]'
                 }`}
               >
                 <div className="relative">
-                  <Icon className="h-5 w-5 stroke-[2.3]" />
+                  <Icon className="h-4.5 w-4.5" />
                   {item.badge !== undefined && (
-                    <span className="absolute -top-2 -right-3.5 border border-[#111111] bg-[#FF6B4A] px-1 font-mono-code text-[10px] font-extrabold text-[#111111]">
+                    <span className="tabular-nums absolute -top-1.5 -right-2.5 inline-flex min-w-4 items-center justify-center rounded-full bg-[var(--fg)] px-1 text-[9px] font-semibold text-[var(--bg)]">
                       {item.badge}
                     </span>
                   )}
                 </div>
-                <span className="font-mono-code text-[10px] font-extrabold tracking-tight">
-                  {item.shortLabel}
-                </span>
+                <span>{item.shortLabel}</span>
               </button>
             );
           })}

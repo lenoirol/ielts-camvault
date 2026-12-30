@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" fill="#F3EFE6"/>
-  <rect x="18" y="18" width="96" height="96" fill="#111111"/>
-  <rect x="12" y="12" width="96" height="96" fill="#FFE600" stroke="#111111" stroke-width="6"/>
-  <rect x="12" y="12" width="96" height="28" fill="#7BF1A8" stroke="#111111" stroke-width="6"/>
-  <text x="60" y="32" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="16" fill="#111111">CAM</text>
-  <text x="60" y="88" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="44" fill="#111111">21</text>
+  <rect width="128" height="128" rx="28" fill="#1C1A17"/>
+  <path d="M84 0h16v34l-8-6-8 6V0z" fill="#E4C16A"/>
+  <text x="64" y="84" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="72" fill="#F8F6F1">C</text>
 </svg>

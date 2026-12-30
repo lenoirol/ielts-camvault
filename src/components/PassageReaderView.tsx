@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   BookOpenCheck,
+  ChevronDown,
   Edit3,
-  Highlighter,
-  PlusCircle,
+  Plus,
   Volume2,
   Wand2,
 } from 'lucide-react';
@@ -42,6 +42,7 @@ export function PassageReaderView({
   const [mode, setMode] = useState<'read' | 'edit'>(() =>
     passageText.trim() ? 'read' : 'edit'
   );
+  const [showSourceConfig, setShowSourceConfig] = useState(false);
   const [book, setBook] = useState('Cam 21');
   const [test, setTest] = useState('Test 1');
   const [skill, setSkill] = useState<SkillType>('Reading');
@@ -116,12 +117,12 @@ export function PassageReaderView({
     }
 
     const sentence = extractSentenceAtOffsets(offsets.fullText, offsets.start, offsets.end);
-    const placeBelow = rect.top < 140;
+    const placeBelow = rect.top < 130;
     const centerX = Math.min(
-      window.innerWidth - 155,
-      Math.max(155, rect.left + rect.width / 2)
+      window.innerWidth - 140,
+      Math.max(140, rect.left + rect.width / 2)
     );
-    const anchorY = placeBelow ? rect.bottom + 12 : rect.top - 12;
+    const anchorY = placeBelow ? rect.bottom + 10 : rect.top - 10;
 
     setPopover({
       phrase: rawText,
@@ -199,8 +200,8 @@ export function PassageReaderView({
       lowerSet.has(part.toLowerCase()) ? (
         <span
           key={idx}
-          title="Cụm này đã có trong kho CamVault"
-          className="border-b-[3px] border-[#7BF1A8] bg-[#7BF1A8]/25 px-0.5 font-semibold"
+          title="Đã lưu trong sổ tay"
+          className="rounded-xs bg-[var(--marker-bg)] px-0.5"
         >
           {part}
         </span>
@@ -216,21 +217,20 @@ export function PassageReaderView({
     .filter(Boolean);
 
   return (
-    <div className="space-y-5">
-      {/* Control Header Box */}
-      <section className="nb-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="mx-auto max-w-3xl space-y-5">
+      {/* Quiet Editorial Reader Toolbar */}
+      <section className="space-y-3 border-b border-[var(--border)] pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
-            <div className="inline-flex items-center gap-1.5 border-2 border-[#111111] bg-[#DFB8FF] px-2.5 py-0.5 font-mono-code text-xs font-extrabold text-[#111111]">
-              <Highlighter className="h-3.5 w-3.5" />
-              PASSAGE READER // HIGHLIGHT TO CAPTURE
-            </div>
-            <h2 className="font-display mt-2 text-lg font-bold sm:text-xl">
-              Dán bài đọc Cambridge &amp; Bôi đen cụm từ để tạo thẻ
-            </h2>
+            <h1 className="font-serif-reading text-xl font-semibold text-[var(--fg)] sm:text-2xl">
+              Đọc văn bản &amp; Bôi đen tạo thẻ
+            </h1>
+            <p className="mt-0.5 text-[13px] text-[var(--fg-secondary)]">
+              Bôi đen bất kỳ từ hoặc cụm từ nào để trích tự động cả câu gốc vào thẻ học.
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -238,21 +238,21 @@ export function PassageReaderView({
                 setPopover(null);
                 setMode((prev) => (prev === 'read' ? 'edit' : 'read'));
               }}
-              className={`nb-btn inline-flex items-center gap-1.5 px-3.5 py-2 font-mono-code text-xs font-extrabold uppercase ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition ${
                 mode === 'edit'
-                  ? 'bg-[#7BF1A8] text-[#111111]'
-                  : 'bg-[#FFE600] text-[#111111]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-fg)]'
+                  : 'border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg)] hover:bg-[var(--surface-subtle)]'
               }`}
             >
               {mode === 'edit' ? (
                 <>
-                  <BookOpenCheck className="h-4 w-4" />
-                  XONG • CHUYỂN SANG ĐỌC &amp; BÔI ĐEN
+                  <BookOpenCheck className="h-3.5 w-3.5" />
+                  Chuyển sang Đọc
                 </>
               ) : (
                 <>
-                  <Edit3 className="h-4 w-4" />
-                  DÁN / SỬA ĐOẠN VĂN
+                  <Edit3 className="h-3.5 w-3.5" />
+                  Dán bài mới
                 </>
               )}
             </button>
@@ -260,117 +260,119 @@ export function PassageReaderView({
             <button
               type="button"
               onClick={handleCleanPdf}
-              title="Nối các dòng bị ngắt lưng chừng khi copy từ file PDF Cambridge"
-              className="nb-btn inline-flex items-center gap-1.5 bg-[var(--bg-subtle)] px-3.5 py-2 font-mono-code text-xs font-extrabold uppercase"
+              title="Tự động nối các dòng bị ngắt khi copy từ file PDF"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-medium text-[var(--fg-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
             >
-              <Wand2 className="h-4 w-4" />
-              DỌN DÒNG GÃY PDF
+              <Wand2 className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Dọn dòng PDF</span>
             </button>
           </div>
         </div>
 
-        {/* Sample Passages Strip */}
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t-2 border-[var(--border-ink)] pt-3.5">
-          <span className="font-mono-code text-xs font-extrabold uppercase">
-            BÀI ĐỌC MẪU CAM 21:
-          </span>
-          {SAMPLE_PASSAGES.map((sample) => (
-            <button
-              key={sample.id}
-              type="button"
-              onClick={() => loadSample(sample.id)}
-              className="nb-btn bg-[var(--bg-subtle)] px-3 py-1.5 font-mono-code text-xs font-bold hover:bg-[#7CC4FF] hover:text-[#111111]"
-            >
-              {sample.title}
-            </button>
-          ))}
+        {/* Compact Sample Chips + Collapsible Source Pill */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-xs text-[var(--fg-muted)]">Bài mẫu Cam 21:</span>
+            {SAMPLE_PASSAGES.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => loadSample(sample.id)}
+                className="rounded-md bg-[var(--surface-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-[var(--surface-hover)] hover:text-[var(--fg)]"
+              >
+                {sample.title}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              onPlaySfx('click');
+              setShowSourceConfig((prev) => !prev);
+            }}
+            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)]"
+          >
+            <span>
+              Nguồn: {book} · {test} · {skill} {part}
+            </span>
+            <ChevronDown className="h-3 w-3" />
+          </button>
         </div>
 
-        {/* Default Card Source Punch-Strip */}
-        <div className="mt-3 grid grid-cols-2 gap-2 border-t-2 border-[var(--border-ink)] pt-3.5 sm:grid-cols-5">
-          <div>
-            <label className="mb-1 block font-mono-code text-[10px] font-bold text-[var(--ink-muted)]">
-              SÁCH MẶC ĐỊNH
-            </label>
-            <input
-              type="text"
-              value={book}
-              onChange={(e) => setBook(e.target.value)}
-              className="nb-input w-full px-2.5 py-1.5 font-mono-code text-xs font-bold"
-            />
+        {showSourceConfig && (
+          <div className="ed-card grid grid-cols-2 gap-2.5 p-3.5 sm:grid-cols-5">
+            <div>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Sách</label>
+              <input
+                type="text"
+                value={book}
+                onChange={(e) => setBook(e.target.value)}
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Test</label>
+              <select
+                value={test}
+                onChange={(e) => setTest(e.target.value)}
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
+              >
+                <option value="Test 1">Test 1</option>
+                <option value="Test 2">Test 2</option>
+                <option value="Test 3">Test 3</option>
+                <option value="Test 4">Test 4</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Kỹ năng</label>
+              <select
+                value={skill}
+                onChange={(e) => setSkill(e.target.value as SkillType)}
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
+              >
+                <option value="Reading">Reading</option>
+                <option value="Listening">Listening</option>
+                <option value="Writing">Writing</option>
+                <option value="Speaking">Speaking</option>
+              </select>
+            </div>
+            <div>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Phần</label>
+              <input
+                type="text"
+                value={part}
+                onChange={(e) => setPart(e.target.value)}
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
+              />
+            </div>
+            <div className="col-span-2 sm:col-span-1">
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Chủ đề</label>
+              <input
+                type="text"
+                value={defaultTopic}
+                onChange={(e) => setDefaultTopic(e.target.value)}
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
+              />
+            </div>
           </div>
-          <div>
-            <label className="mb-1 block font-mono-code text-[10px] font-bold text-[var(--ink-muted)]">
-              BÀI TEST
-            </label>
-            <select
-              value={test}
-              onChange={(e) => setTest(e.target.value)}
-              className="nb-input w-full px-2.5 py-1.5 font-mono-code text-xs font-bold"
-            >
-              <option value="Test 1">Test 1</option>
-              <option value="Test 2">Test 2</option>
-              <option value="Test 3">Test 3</option>
-              <option value="Test 4">Test 4</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block font-mono-code text-[10px] font-bold text-[var(--ink-muted)]">
-              KỸ NĂNG
-            </label>
-            <select
-              value={skill}
-              onChange={(e) => setSkill(e.target.value as SkillType)}
-              className="nb-input w-full px-2.5 py-1.5 font-mono-code text-xs font-bold"
-            >
-              <option value="Reading">Reading</option>
-              <option value="Listening">Listening</option>
-              <option value="Writing">Writing</option>
-              <option value="Speaking">Speaking</option>
-            </select>
-          </div>
-          <div>
-            <label className="mb-1 block font-mono-code text-[10px] font-bold text-[var(--ink-muted)]">
-              PHẦN (PART)
-            </label>
-            <input
-              type="text"
-              value={part}
-              onChange={(e) => setPart(e.target.value)}
-              className="nb-input w-full px-2.5 py-1.5 font-mono-code text-xs font-bold"
-            />
-          </div>
-          <div className="col-span-2 sm:col-span-1">
-            <label className="mb-1 block font-mono-code text-[10px] font-bold text-[var(--ink-muted)]">
-              CHỦ ĐỀ GẮN SẴN
-            </label>
-            <input
-              type="text"
-              value={defaultTopic}
-              onChange={(e) => setDefaultTopic(e.target.value)}
-              className="nb-input w-full px-2.5 py-1.5 font-mono-code text-xs font-bold"
-            />
-          </div>
-        </div>
+        )}
       </section>
 
-      {/* Main Exam Booklet Sheet */}
+      {/* Distraction-Free Reading Page / Paste Area */}
       {mode === 'edit' ? (
-        <section className="nb-surface-lg p-4 sm:p-6">
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="font-mono-code text-xs font-extrabold uppercase">
-              DÁN NỘI DUNG BÀI READING / AUDIOSCRIPT TỪ PDF:
-            </span>
+        <section className="ed-card p-5 sm:p-6">
+          <div className="mb-2 flex items-center justify-between">
+            <label className="text-[13px] font-medium text-[var(--fg-secondary)]">
+              Dán đoạn văn Reading hoặc Audioscript từ file PDF Cambridge:
+            </label>
             {passageText.trim() && (
               <button
                 type="button"
-                onClick={() => {
-                  onPlaySfx('error');
-                  setPassageText('');
-                }}
-                className="border-2 border-[#111111] bg-[#FF6B4A] px-2.5 py-1 font-mono-code text-xs font-extrabold text-[#111111]"
+                onClick={() => setPassageText('')}
+                className="text-xs text-[var(--coral)] hover:underline"
               >
-                XÓA TRẮNG
+                Xóa trắng
               </button>
             )}
           </div>
@@ -378,8 +380,8 @@ export function PassageReaderView({
             rows={13}
             value={passageText}
             onChange={(e) => setPassageText(e.target.value)}
-            placeholder="Copy một bài Reading hoặc Listening transcript từ Cambridge 21.pdf và dán vào đây..."
-            className="nb-input font-serif-passage w-full p-4 text-base leading-relaxed sm:text-lg"
+            placeholder="Dán nội dung bài đọc hoặc lời thoại nghe vào đây..."
+            className="ed-input font-serif-reading w-full p-4 text-base leading-relaxed sm:text-[17px]"
           />
           <div className="mt-4 flex justify-end">
             <button
@@ -389,57 +391,44 @@ export function PassageReaderView({
                 setMode('read');
               }}
               disabled={!passageText.trim()}
-              className="nb-btn bg-[#7BF1A8] px-5 py-2.5 font-display text-sm font-bold text-[#111111] uppercase"
+              className="rounded-lg bg-[var(--accent)] px-4 py-2 text-[13px] font-medium text-[var(--accent-fg)] disabled:opacity-40"
             >
-              DỌN DÒNG PDF &amp; BẮT ĐẦU ĐỌC BÔI ĐEN →
+              Dọn dòng PDF &amp; Bắt đầu đọc
             </button>
           </div>
         </section>
       ) : (
-        <section className="nb-surface-lg overflow-hidden">
-          {/* Exam Booklet Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[var(--border-ink)] bg-[var(--bg-subtle)] px-4 py-3 sm:px-8">
-            <span className="border-2 border-[#111111] bg-[#FFE600] px-3 py-1 font-mono-code text-xs font-extrabold text-[#111111]">
-              ✍ DÙNG CHUỘT / NGÓN TAY BÔI ĐEN CỤM TỪ BẤT KỲ ĐỂ TẠO THẺ
-            </span>
-            <span className="font-mono-code text-xs font-bold text-[var(--ink-muted)]">
-              GẠCH CHÂN XANH = ĐÃ LƯU TRONG KHO
-            </span>
-          </div>
-
-          <div className="px-4 py-7 sm:px-10 sm:py-10">
-            {paragraphs.length === 0 ? (
-              <div className="py-12 text-center">
-                <p className="font-display text-base font-bold">Chưa có đoạn văn nào.</p>
-                <button
-                  type="button"
-                  onClick={() => setMode('edit')}
-                  className="nb-btn mt-4 bg-[#FFE600] px-4 py-2 font-mono-code text-xs font-extrabold text-[#111111]"
-                >
-                  DÁN ĐOẠN VĂN MỚI
-                </button>
-              </div>
-            ) : (
-              <div
-                ref={readerContainerRef}
-                onMouseUp={handleSelectionCheck}
-                onKeyUp={handleSelectionCheck}
-                onTouchEnd={() => setTimeout(handleSelectionCheck, 90)}
-                className="font-serif-passage mx-auto max-w-[66ch] space-y-6 text-[17.5px] leading-[1.9] sm:text-[19px]"
+        <section className="ed-card px-5 py-7 sm:px-12 sm:py-11">
+          {paragraphs.length === 0 ? (
+            <div className="py-12 text-center">
+              <p className="text-sm text-[var(--fg-muted)]">Chưa có nội dung bài đọc.</p>
+              <button
+                type="button"
+                onClick={() => setMode('edit')}
+                className="mt-3 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-medium text-[var(--accent-fg)]"
               >
-                {paragraphs.map((para, idx) => (
-                  <p key={idx}>{renderHighlightedParagraph(para)}</p>
-                ))}
-              </div>
-            )}
-          </div>
+                Dán văn bản mới
+              </button>
+            </div>
+          ) : (
+            <div
+              ref={readerContainerRef}
+              onMouseUp={handleSelectionCheck}
+              onKeyUp={handleSelectionCheck}
+              onTouchEnd={() => setTimeout(handleSelectionCheck, 90)}
+              className="font-serif-reading mx-auto max-w-[64ch] space-y-6 text-[18px] leading-[1.92] text-[var(--fg)] sm:text-[19px]"
+            >
+              {paragraphs.map((para, idx) => (
+                <p key={idx}>{renderHighlightedParagraph(para)}</p>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
-      {/* Desktop Floating Stamp + Mobile Thumb-Docked Capture Bar (avoids iOS/Android native Copy menu collision) */}
+      {/* Desktop Subtle Floating Pill + Mobile Docked Thumb Pill */}
       {popover && mode === 'read' && (
         <>
-          {/* Desktop cursor popover */}
           <div
             style={{
               position: 'fixed',
@@ -453,38 +442,36 @@ export function PassageReaderView({
               e.preventDefault();
               e.stopPropagation();
             }}
-            className="z-50 hidden items-center border-[3px] border-[#111111] bg-[#FFE600] text-[#111111] shadow-[5px_5px_0px_0px_#111111] sm:flex"
+            className="z-50 hidden items-center gap-1 rounded-full bg-[#1C1A17] p-1 text-[#FAF8F4] shadow-lg sm:flex dark:border dark:border-[var(--border-strong)]"
           >
             <button
               type="button"
               onClick={triggerCreateCard}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono-code text-xs font-extrabold uppercase hover:bg-[#7BF1A8]"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition hover:bg-white/10"
             >
-              <PlusCircle className="h-4 w-4 stroke-[2.5]" />
-              <span>TẠO THẺ TỪ CỤM NÀY</span>
+              <Plus className="h-3.5 w-3.5" />
+              <span>Tạo thẻ từ cụm này</span>
             </button>
+            <div className="h-3.5 w-px bg-white/20" />
             <button
               type="button"
               onClick={() => onSpeak(popover.phrase, 'reader-selection')}
-              title="Nghe phát âm cụm bôi đen"
-              className="border-l-2 border-[#111111] bg-white px-2.5 py-2 text-[#111111] hover:bg-[#7CC4FF]"
+              title="Nghe phát âm"
+              className="rounded-full p-1.5 transition hover:bg-white/10"
             >
-              <Volume2 className="h-4 w-4 stroke-[2.5]" />
+              <Volume2 className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          {/* Mobile PWA docked thumb capture bar right above bottom nav */}
           <div
             style={{
-              bottom: 'calc(4.35rem + env(safe-area-inset-bottom))',
+              bottom: 'calc(4.4rem + env(safe-area-inset-bottom))',
             }}
-            className="fixed inset-x-3 z-40 flex items-center justify-between gap-2 border-[3px] border-[#111111] bg-[#FFE600] p-2.5 text-[#111111] shadow-[5px_5px_0px_0px_#111111] sm:hidden"
+            className="ed-card fixed inset-x-3 z-40 flex items-center justify-between gap-2.5 p-2.5 shadow-lg sm:hidden"
           >
-            <div className="min-w-0 flex-1">
-              <div className="font-mono-code text-[9px] font-extrabold uppercase">
-                ĐÃ BÔI ĐEN CỤM TỪ:
-              </div>
-              <div className="font-display truncate text-sm font-bold">
+            <div className="min-w-0 flex-1 pl-1">
+              <div className="text-[11px] text-[var(--fg-muted)]">Cụm vừa chọn</div>
+              <div className="font-serif-reading truncate text-sm font-semibold text-[var(--fg)]">
                 “{popover.phrase}”
               </div>
             </div>
@@ -492,17 +479,17 @@ export function PassageReaderView({
               <button
                 type="button"
                 onClick={() => onSpeak(popover.phrase, 'reader-selection-mobile')}
-                className="flex h-10 w-10 items-center justify-center border-2 border-[#111111] bg-white text-[#111111]"
+                className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--surface-subtle)] text-[var(--fg)]"
               >
-                <Volume2 className="h-4 w-4 stroke-[2.5]" />
+                <Volume2 className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={triggerCreateCard}
-                className="inline-flex h-10 items-center gap-1 border-2 border-[#111111] bg-[#7BF1A8] px-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
+                className="inline-flex h-9 items-center gap-1 rounded-lg bg-[var(--accent)] px-3 text-xs font-medium text-[var(--accent-fg)]"
               >
-                <PlusCircle className="h-4 w-4 stroke-[2.5]" />
-                TẠO THẺ
+                <Plus className="h-3.5 w-3.5" />
+                Tạo thẻ
               </button>
             </div>
           </div>

@@ -6,9 +6,7 @@ import {
   PenLine,
   RotateCcw,
   Shuffle,
-  ThumbsUp,
   Volume2,
-  X,
 } from 'lucide-react';
 import type { SfxType } from '../hooks/useSfx';
 import type { PracticeAttempt, VocabCard } from '../types/vocab';
@@ -156,9 +154,9 @@ export function ReviewClozeView({
 
   if (allCards.length === 0) {
     return (
-      <div className="nb-surface p-10 text-center">
-        <p className="font-display text-lg font-bold">
-          Kho từ vựng hiện đang trống. Hãy thêm ít nhất 1 thẻ để bắt đầu ôn Cloze Test.
+      <div className="ed-card mx-auto max-w-xl p-10 text-center">
+        <p className="text-[15px] font-medium text-[var(--fg)]">
+          Sổ tay hiện chưa có thẻ nào. Hãy thêm ít nhất 1 thẻ để bắt đầu ôn tập.
         </p>
       </div>
     );
@@ -166,39 +164,39 @@ export function ReviewClozeView({
 
   if (!currentCard) {
     return (
-      <div className="nb-surface-lg mx-auto max-w-xl p-8 text-center">
-        <div className="mx-auto inline-flex h-14 w-14 items-center justify-center border-[3px] border-[#111111] bg-[#7BF1A8] text-[#111111] shadow-[4px_4px_0px_0px_var(--shadow-ink)]">
-          <Check className="h-8 w-8 stroke-[3]" />
+      <div className="ed-card mx-auto max-w-lg px-6 py-11 text-center sm:px-10">
+        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--sage-bg)] text-[var(--sage)]">
+          <Check className="h-5 w-5" />
         </div>
-        <h2 className="font-display mt-5 text-2xl font-bold uppercase">
+        <h2 className="font-serif-reading mt-4 text-xl font-semibold text-[var(--fg)]">
           {completedCount > 0
-            ? `HOÀN THÀNH ${completedCount} PHIẾU ÔN TẬP!`
-            : 'ĐÃ XỬ LÝ HẾT THẺ ĐẾN HẠN HÔM NAY!'}
+            ? `Đã hoàn thành ${completedCount} thẻ ôn tập`
+            : 'Bạn đã ôn xong toàn bộ thẻ hôm nay'}
         </h2>
-        <p className="mt-2 text-sm font-medium text-[var(--ink-muted)]">
+        <p className="mt-1.5 text-sm text-[var(--fg-secondary)]">
           {dueCards.length > 0
-            ? `Còn ${dueCards.length} thẻ cần ôn lại ngay (do bấm "Chưa nhớ").`
-            : 'Lịch Leitner SRS đã được cập nhật. Bạn có thể rút ngẫu nhiên 5 thẻ để luyện phản xạ bất cứ lúc nào.'}
+            ? `Còn ${dueCards.length} thẻ cần xem lại ngay.`
+            : 'Lịch lặp lại ngắt quãng đã được cập nhật. Bạn vẫn có thể rút ngẫu nhiên 5 thẻ để ôn nhanh.'}
         </p>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
           {dueCards.length > 0 && (
             <button
               type="button"
               onClick={startDueSession}
-              className="nb-btn inline-flex items-center gap-2 bg-[#FF6B4A] px-5 py-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2.5 text-[13px] font-medium text-[var(--accent-fg)]"
             >
-              <RotateCcw className="h-4 w-4 stroke-[2.5]" />
-              ÔN LẠI {dueCards.length} THẺ CHƯA NHỚ
+              <RotateCcw className="h-3.5 w-3.5" />
+              Ôn lại {dueCards.length} thẻ chưa nhớ
             </button>
           )}
           <button
             type="button"
             onClick={startRandomFive}
-            className="nb-btn inline-flex items-center gap-2 bg-[#FFE600] px-5 py-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2.5 text-[13px] font-medium text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
           >
-            <Shuffle className="h-4 w-4 stroke-[2.5]" />
-            ÔN NHANH 5 THẺ NGẪU NHIÊN
+            <Shuffle className="h-3.5 w-3.5" />
+            Ôn nhanh 5 thẻ ngẫu nhiên
           </button>
         </div>
       </div>
@@ -212,73 +210,57 @@ export function ReviewClozeView({
   const wordStructureHint = currentCard.phrase
     .trim()
     .split(/\s+/)
-    .map((w) => `${w[0]}${'_'.repeat(Math.max(1, w.length - 1))}`)
-    .join('   ');
+    .map((w) => `${w[0]}${'·'.repeat(Math.max(1, w.length - 1))}`)
+    .join('  ');
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      {/* Top Status & Random 5 Trigger */}
-      <div className="nb-surface flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <div className="flex items-center gap-2.5">
-          <span className="border-2 border-[#111111] bg-[#7CC4FF] px-2.5 py-0.5 font-mono-code text-xs font-extrabold text-[#111111]">
-            {sessionMode === 'due' ? 'SRS DUE QUEUE' : 'RANDOM 5 DRILL'}
+    <div className="mx-auto max-w-xl space-y-4">
+      {/* Quiet Session Top Bar */}
+      <div className="flex items-center justify-between text-xs text-[var(--fg-secondary)]">
+        <div className="flex items-center gap-2">
+          <span className="tabular-nums font-medium text-[var(--fg)]">
+            Thẻ {currentIndex + 1} / {queue.length}
           </span>
-          <span className="font-mono-code text-xs font-extrabold">
-            PHIẾU {String(currentIndex + 1).padStart(2, '0')} /{' '}
-            {String(queue.length).padStart(2, '0')}
-          </span>
+          <span>·</span>
+          <span>{sessionMode === 'due' ? 'Đến hạn hôm nay' : '5 thẻ ngẫu nhiên'}</span>
         </div>
 
         <button
           type="button"
           onClick={startRandomFive}
-          className="nb-btn inline-flex items-center gap-1.5 bg-[#FFE600] px-3 py-1.5 font-mono-code text-xs font-extrabold text-[#111111]"
+          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
         >
-          <Shuffle className="h-3.5 w-3.5 stroke-[2.5]" />
-          ÔN NHANH 5 THẺ NGẪU NHIÊN
+          <Shuffle className="h-3.5 w-3.5" />
+          Ôn 5 thẻ ngẫu nhiên
         </button>
       </div>
 
-      {/* Brutalist Segmented Progress Blocks */}
-      <div className="flex gap-1.5">
-        {queue.map((item, idx) => (
-          <div
-            key={`${item.id}-${idx}`}
-            className={`h-3 flex-1 border-2 border-[var(--border-ink)] ${
-              idx < currentIndex
-                ? 'bg-[#7BF1A8]'
-                : idx === currentIndex
-                  ? 'bg-[#FFE600]'
-                  : 'bg-[var(--bg-card)]'
-            }`}
-          />
-        ))}
+      {/* Thin Calm Progress Line */}
+      <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--border)]">
+        <div
+          className="h-full bg-[var(--fg)] transition-all duration-300"
+          style={{ width: `${((currentIndex + 1) / queue.length) * 100}%` }}
+        />
       </div>
 
-      {/* Main Cloze Test Stage */}
-      <section className="nb-surface-lg overflow-hidden">
-        {/* Ticket Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[var(--border-ink)] bg-[var(--bg-subtle)] px-5 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="border border-[#111111] bg-[#7CC4FF] px-2 py-0.5 font-mono-code text-xs font-extrabold text-[#111111]">
-              {currentCard.source.book} // {currentCard.source.test} //{' '}
-              {currentCard.source.skill} // {currentCard.source.part}
-            </span>
-            {currentCard.isWritingBank && (
-              <span className="border border-[#111111] bg-[#FFE600] px-2 py-0.5 font-mono-code text-xs font-extrabold text-[#111111]">
-                ★ WRITING 7.0+
-              </span>
-            )}
-          </div>
-
-          <div className="flex items-center gap-1.5 font-mono-code text-xs font-extrabold">
-            <span>SRS LV.{currentCard.srsLevel}/5</span>
-            <div className="flex gap-0.5">
+      {/* Main Flashcard */}
+      <section className="ed-card p-6 sm:p-9">
+        {/* Source & SRS Level */}
+        <div className="mb-5 flex items-center justify-between text-xs text-[var(--fg-muted)]">
+          <span>
+            {currentCard.source.book} · {currentCard.source.test} · {currentCard.source.skill}{' '}
+            {currentCard.source.part}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <span>Level {currentCard.srsLevel}/5</span>
+            <div className="flex gap-1">
               {[1, 2, 3, 4, 5].map((lv) => (
                 <span
                   key={lv}
-                  className={`h-2.5 w-2.5 border border-[var(--border-ink)] ${
-                    lv <= currentCard.srsLevel ? 'bg-[#7BF1A8]' : 'bg-transparent'
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    lv <= currentCard.srsLevel
+                      ? 'bg-[var(--sage)]'
+                      : 'bg-[var(--border-strong)]'
                   }`}
                 />
               ))}
@@ -286,265 +268,229 @@ export function ReviewClozeView({
           </div>
         </div>
 
-        <div className="p-5 sm:p-7">
-          {/* Cloze Sentence Box */}
-          <div className="border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] p-4 sm:p-6">
-            <div className="mb-2.5 font-mono-code text-[11px] font-extrabold tracking-wider text-[var(--ink-muted)] uppercase">
-              CLOZE TEST // ĐIỀN CỤM TỪ CÒN THIẾU VÀO CÂU GỐC
-            </div>
-            <p className="font-serif-passage text-lg leading-[1.85] sm:text-[21px]">
-              “
-              {segments.map((seg, idx) => {
-                if (!seg.isBlank) return <span key={idx}>{seg.text}</span>;
-                if (!isRevealed) {
-                  return (
-                    <span
-                      key={idx}
-                      className="mx-1 inline-block border-2 border-[#111111] bg-[#FFE600] px-3 py-0.5 font-mono-code text-sm font-extrabold tracking-widest text-[#111111]"
-                    >
-                      _______
-                    </span>
-                  );
-                }
-                return (
-                  <span
-                    key={idx}
-                    className={`mx-1 inline-block border-2 border-[#111111] px-2.5 py-0.5 font-bold text-[#111111] ${
-                      wasCorrectTyped === false ? 'bg-[#FF6B4A]' : 'bg-[#7BF1A8]'
-                    }`}
-                  >
-                    {seg.originalMatch ?? currentCard.phrase}
-                  </span>
-                );
-              })}
-              ”
-            </p>
-
-            {/* Audio & Hint Bar */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t-2 border-[var(--border-ink)] pt-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() =>
-                    onSpeak(currentCard.contextSentence, `review-sent-${currentCard.id}`)
-                  }
-                  className={`nb-btn inline-flex items-center gap-1.5 px-3 py-1.5 font-mono-code text-xs font-extrabold ${
-                    speakingKey === `review-sent-${currentCard.id}`
-                      ? 'bg-[#FFE600] text-[#111111]'
-                      : 'bg-[var(--bg-card)] text-[var(--ink)]'
-                  }`}
+        {/* Cloze Context Sentence */}
+        <p className="font-serif-reading text-[19px] leading-[1.85] text-[var(--fg)] sm:text-[21px]">
+          “
+          {segments.map((seg, idx) => {
+            if (!seg.isBlank) return <span key={idx}>{seg.text}</span>;
+            if (!isRevealed) {
+              return (
+                <span
+                  key={idx}
+                  className="mx-1 inline-block border-b-2 border-[var(--fg-secondary)] bg-[var(--surface-subtle)] px-3 py-0.5 font-sans text-sm tracking-widest text-[var(--fg-muted)]"
                 >
-                  <Volume2 className="h-4 w-4" />
-                  <span>NGHE CẢ CÂU</span>
-                </button>
-
-                {isRevealed && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onSpeak(currentCard.phrase, `review-phrase-${currentCard.id}`)
-                    }
-                    className="nb-btn inline-flex items-center gap-1.5 bg-[#7CC4FF] px-3 py-1.5 font-mono-code text-xs font-extrabold text-[#111111]"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                    <span>NGHE CỤM TỪ</span>
-                  </button>
-                )}
-              </div>
-
-              {!isRevealed && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPlaySfx('click');
-                    setShowHint((prev) => !prev);
-                  }}
-                  className="nb-btn inline-flex items-center gap-1.5 bg-[#DFB8FF] px-3 py-1.5 font-mono-code text-xs font-extrabold text-[#111111]"
-                >
-                  <HelpCircle className="h-4 w-4" />
-                  <span>{showHint ? 'ẨN GỢI Ý' : 'GỢI Ý NGHĨA'}</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Meaning & Paraphrase Clue Sheet */}
-          {(showHint || isRevealed) && (
-            <div className="mt-4 border-2 border-[var(--border-ink)] bg-[var(--bg-card)] p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <span className="font-mono-code text-[11px] font-extrabold text-[var(--ink-muted)] uppercase">
-                    NGHĨA TIẾNG VIỆT
-                  </span>
-                  <p className="mt-1 text-[15px] font-bold">{currentCard.meaning}</p>
-                </div>
-                <div>
-                  <span className="font-mono-code text-[11px] font-extrabold text-[var(--ink-muted)] uppercase">
-                    PARAPHRASE TRONG ĐỀ
-                  </span>
-                  <p className="mt-1 text-[15px] font-bold">
-                    {currentCard.paraphrase ? (
-                      <span className="inline-block border border-[#111111] bg-[#7BF1A8] px-2 py-0.5 text-[#111111]">
-                        ≈ {currentCard.paraphrase}
-                      </span>
-                    ) : (
-                      '—'
-                    )}
-                  </p>
-                </div>
-              </div>
-              {!isRevealed && (
-                <div className="mt-3 border-t-2 border-[var(--border-ink)] pt-2.5 font-mono-code text-xs font-bold">
-                  KHUNG CHỮ ({currentCard.phrase.trim().split(/\s+/).length} TỪ):{' '}
-                  <span className="bg-[#FFE600] px-2 py-0.5 text-[#111111]">
-                    {wordStructureHint}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Answer Input OR SRS Grading Stage */}
-          {!isRevealed ? (
-            <form onSubmit={handleCheckAnswer} className="mt-5 space-y-3">
-              <div className="flex flex-col gap-2.5 sm:flex-row">
-                <input
-                  ref={answerInputRef}
-                  type="text"
-                  value={userInput}
-                  onChange={(e) => setUserInput(e.target.value)}
-                  placeholder="Gõ cụm từ còn thiếu rồi nhấn Enter..."
-                  autoFocus
-                  className="nb-input flex-1 px-4 py-3 font-display text-base font-bold"
-                />
-                <div className="grid grid-cols-2 gap-2.5 sm:flex">
-                  <button
-                    type="submit"
-                    className="nb-btn bg-[#FFE600] px-5 py-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
-                  >
-                    KIỂM TRA ↵
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleRevealDirectly}
-                    className="nb-btn inline-flex items-center justify-center gap-1.5 bg-[var(--bg-subtle)] px-4 py-3 font-mono-code text-xs font-extrabold uppercase"
-                  >
-                    <Eye className="h-4 w-4" />
-                    ĐÁP ÁN
-                  </button>
-                </div>
-              </div>
-            </form>
-          ) : (
-            <div className="mt-5 space-y-5">
-              {/* Revealed Answer Stamp */}
-              <div
-                className={`flex items-center justify-between border-[3px] border-[#111111] p-4 text-[#111111] ${
-                  wasCorrectTyped === true
-                    ? 'bg-[#7BF1A8]'
-                    : wasCorrectTyped === false
-                      ? 'bg-[#FF6B4A]'
-                      : 'bg-[#FFE600]'
+                  _______
+                </span>
+              );
+            }
+            return (
+              <span
+                key={idx}
+                className={`mx-1 inline-block rounded-md px-2 py-0.5 font-semibold ${
+                  wasCorrectTyped === false
+                    ? 'bg-[var(--coral-bg)] text-[var(--coral)]'
+                    : 'bg-[var(--sage-bg)] text-[var(--sage)]'
                 }`}
               >
-                <div>
-                  <div className="font-mono-code text-xs font-extrabold uppercase">
-                    {wasCorrectTyped === true
-                      ? '✓ CHÍNH XÁC TUYỆT ĐỐI!'
-                      : wasCorrectTyped === false
-                        ? `✗ BẠN GÕ: "${userInput}" — ĐÁP ÁN CHUẨN:`
-                        : 'ĐÁP ÁN CHUẨN:'}
-                  </div>
-                  <div className="font-display mt-0.5 text-xl font-bold sm:text-2xl">
-                    {currentCard.phrase}
-                  </div>
-                </div>
-              </div>
+                {seg.originalMatch ?? currentCard.phrase}
+              </span>
+            );
+          })}
+          ”
+        </p>
 
-              {/* Active Writing Practice Box */}
-              <div className="border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 font-mono-code text-xs font-extrabold uppercase">
-                    <PenLine className="h-4 w-4" />
-                    ACTIVE PRACTICE (TỰ ĐẶT CÂU WRITING — TÙY CHỌN)
-                  </label>
-                  {practiceSavedToast && (
-                    <span className="border border-[#111111] bg-[#7BF1A8] px-2 py-0.5 font-mono-code text-[11px] font-extrabold text-[#111111]">
-                      ✓ ĐÃ LƯU
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    type="text"
-                    value={practiceInput}
-                    onChange={(e) => setPracticeInput(e.target.value)}
-                    placeholder={`Đặt 1 câu mới chứa "${currentCard.phrase}"...`}
-                    className="nb-input flex-1 px-3.5 py-2.5 text-base sm:text-sm"
-                  />
-                  {practiceInput.trim() && (
-                    <button
-                      type="button"
-                      onClick={handleSavePracticeOnly}
-                      className="nb-btn bg-[#7CC4FF] px-4 py-2 font-mono-code text-xs font-extrabold text-[#111111]"
-                    >
-                      LƯU CÂU
-                    </button>
-                  )}
-                </div>
-                {cardPracticeHistory.length > 0 && (
-                  <div className="mt-3 space-y-1 border-t border-[var(--border-ink)] pt-2">
-                    <div className="font-mono-code text-[10px] font-bold text-[var(--ink-muted)] uppercase">
-                      CÂU BẠN ĐÃ ĐẶT TRƯỚC ĐÂY:
-                    </div>
-                    {cardPracticeHistory.map((item) => (
-                      <p key={item.id} className="text-xs font-medium italic">
-                        • {item.sentence}
-                      </p>
-                    ))}
-                  </div>
-                )}
-              </div>
+        {/* Audio & Hint Trigger */}
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3.5">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                onSpeak(currentCard.contextSentence, `review-sent-${currentCard.id}`)
+              }
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                speakingKey === `review-sent-${currentCard.id}`
+                  ? 'bg-[var(--fg)] text-[var(--bg)]'
+                  : 'bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]'
+              }`}
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+              <span>Nghe cả câu</span>
+            </button>
 
-              {/* SRS Leitner Grading Buttons */}
+            {isRevealed && (
+              <button
+                type="button"
+                onClick={() =>
+                  onSpeak(currentCard.phrase, `review-phrase-${currentCard.id}`)
+                }
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-subtle)] px-2.5 py-1.5 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                <span>Nghe cụm từ</span>
+              </button>
+            )}
+          </div>
+
+          {!isRevealed && (
+            <button
+              type="button"
+              onClick={() => {
+                onPlaySfx('click');
+                setShowHint((prev) => !prev);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium text-[var(--fg-secondary)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>{showHint ? 'Ẩn gợi ý' : 'Xem gợi ý'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Hint / Meaning Box */}
+        {(showHint || isRevealed) && (
+          <div className="ed-inset mt-4 space-y-2 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between font-mono-code text-[11px] font-bold text-[var(--ink-muted)]">
-                  <span>CHẤM ĐIỂM LEITNER SRS:</span>
-                  <span>LV1=1D • LV2=3D • LV3=7D • LV4=14D • LV5=30D</span>
+                <div className="text-[11px] text-[var(--fg-muted)]">Nghĩa tiếng Việt</div>
+                <div className="mt-0.5 text-sm font-medium text-[var(--fg)]">
+                  {currentCard.meaning}
                 </div>
-                <div className="grid grid-cols-2 gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => handleGrade(false)}
-                    className="nb-btn flex flex-col items-center justify-center gap-1 bg-[#FF6B4A] px-4 py-3.5 text-[#111111]"
-                  >
-                    <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase sm:text-base">
-                      <X className="h-5 w-5 stroke-[2.8]" />
-                      CHƯA NHỚ
-                    </span>
-                    <span className="font-mono-code text-[11px] font-extrabold">
-                      VỀ LV.1 • ÔN LẠI NGAY
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleGrade(true)}
-                    className="nb-btn flex flex-col items-center justify-center gap-1 bg-[#7BF1A8] px-4 py-3.5 text-[#111111]"
-                  >
-                    <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold uppercase sm:text-base">
-                      <ThumbsUp className="h-4 w-4 stroke-[2.6]" />
-                      ĐÃ NHỚ
-                    </span>
-                    <span className="font-mono-code text-[11px] font-extrabold">
-                      LÊN LV.{nextLevel} • +{nextIntervalDays} NGÀY
-                    </span>
-                  </button>
+              </div>
+              <div>
+                <div className="text-[11px] text-[var(--fg-muted)]">Đồng nghĩa / Paraphrase</div>
+                <div className="mt-0.5 text-sm font-medium text-[var(--sage)]">
+                  {currentCard.paraphrase ? `≈ ${currentCard.paraphrase}` : '—'}
                 </div>
               </div>
             </div>
-          )}
-        </div>
+            {!isRevealed && (
+              <div className="border-t border-[var(--border)] pt-2 text-xs text-[var(--fg-muted)]">
+                Gợi ý ({currentCard.phrase.trim().split(/\s+/).length} từ):{' '}
+                <span className="font-medium text-[var(--fg)]">{wordStructureHint}</span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Answer Input OR Grading */}
+        {!isRevealed ? (
+          <form onSubmit={handleCheckAnswer} className="mt-5">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                ref={answerInputRef}
+                type="text"
+                value={userInput}
+                onChange={(e) => setUserInput(e.target.value)}
+                placeholder="Gõ cụm từ còn thiếu..."
+                autoFocus
+                className="ed-input flex-1 px-3.5 py-2.5 text-base sm:text-sm"
+              />
+              <div className="grid grid-cols-2 gap-2 sm:flex">
+                <button
+                  type="submit"
+                  className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-[13px] font-medium text-[var(--accent-fg)]"
+                >
+                  Kiểm tra
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRevealDirectly}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2.5 text-[13px] font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Đáp án
+                </button>
+              </div>
+            </div>
+          </form>
+        ) : (
+          <div className="mt-5 space-y-5">
+            {/* Answer Summary */}
+            <div
+              className={`rounded-xl border px-4 py-3 ${
+                wasCorrectTyped === true
+                  ? 'border-[var(--sage-border)] bg-[var(--sage-bg)] text-[var(--sage)]'
+                  : wasCorrectTyped === false
+                    ? 'border-[var(--coral-border)] bg-[var(--coral-bg)] text-[var(--coral)]'
+                    : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg)]'
+              }`}
+            >
+              <div className="text-xs opacity-85">
+                {wasCorrectTyped === true
+                  ? 'Chính xác'
+                  : wasCorrectTyped === false
+                    ? `Bạn đã gõ "${userInput}" · Đáp án đúng:`
+                    : 'Đáp án:'}
+              </div>
+              <div className="font-serif-reading mt-0.5 text-lg font-semibold">
+                {currentCard.phrase}
+              </div>
+            </div>
+
+            {/* Optional Active Practice */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--fg-secondary)]">
+                  <PenLine className="h-3.5 w-3.5" />
+                  Đặt câu luyện phản xạ Writing (tùy chọn)
+                </label>
+                {practiceSavedToast && (
+                  <span className="text-xs font-medium text-[var(--sage)]">✓ Đã lưu</span>
+                )}
+              </div>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  type="text"
+                  value={practiceInput}
+                  onChange={(e) => setPracticeInput(e.target.value)}
+                  placeholder={`Viết thử 1 câu dùng "${currentCard.phrase}"...`}
+                  className="ed-input flex-1 px-3 py-2 text-base sm:text-[13px]"
+                />
+                {practiceInput.trim() && (
+                  <button
+                    type="button"
+                    onClick={handleSavePracticeOnly}
+                    className="rounded-lg border border-[var(--border-strong)] px-3 py-2 text-xs font-medium text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+                  >
+                    Lưu câu
+                  </button>
+                )}
+              </div>
+              {cardPracticeHistory.length > 0 && (
+                <div className="space-y-1 pt-1">
+                  {cardPracticeHistory.map((item) => (
+                    <p key={item.id} className="text-xs italic text-[var(--fg-muted)]">
+                      • {item.sentence}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Calm SRS Grading */}
+            <div className="grid grid-cols-2 gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => handleGrade(false)}
+                className="flex flex-col items-center justify-center rounded-xl border border-[var(--coral-border)] bg-[var(--coral-bg)] px-4 py-3 text-[var(--coral)] transition hover:opacity-90"
+              >
+                <span className="text-sm font-semibold">Chưa nhớ</span>
+                <span className="text-[11px] opacity-85">Về Level 1 · Ôn lại ngay</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleGrade(true)}
+                className="flex flex-col items-center justify-center rounded-xl border border-[var(--sage-border)] bg-[var(--sage-bg)] px-4 py-3 text-[var(--sage)] transition hover:opacity-90"
+              >
+                <span className="text-sm font-semibold">Đã nhớ</span>
+                <span className="text-[11px] opacity-85">
+                  Lên Level {nextLevel} · +{nextIntervalDays} ngày
+                </span>
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );

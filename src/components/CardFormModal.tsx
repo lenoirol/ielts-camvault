@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Sparkles, Volume2, X } from 'lucide-react';
+import { Bookmark, Volume2, X } from 'lucide-react';
 import type { SfxType } from '../hooks/useSfx';
 import type { SkillType, VocabCard, VocabCardDraft } from '../types/vocab';
 
@@ -167,26 +167,28 @@ export function CardFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="nb-surface-lg max-h-[92dvh] w-full max-w-2xl overflow-y-auto border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] sm:border-[3px] sm:pb-0"
+        className="ed-card max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-b-none pb-[env(safe-area-inset-bottom)] shadow-xl sm:rounded-xl sm:pb-0"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Brutalist Modal Banner */}
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[#FFE600] px-4 py-3.5 text-[#111111] sm:px-6">
+        {/* Header */}
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-5 py-4 backdrop-blur-sm">
           <div>
-            <div className="font-mono-code text-[11px] font-extrabold uppercase">
-              {editingCard ? 'EDIT // PHIẾU TỪ VỰNG' : 'NEW // LƯU PHIẾU CAMBRIDGE'}
-            </div>
-            <h2 className="font-display text-lg font-bold tracking-tight uppercase">
+            <h2 className="font-serif-reading text-lg font-semibold text-[var(--fg)]">
               {editingCard
                 ? 'Chỉnh sửa thẻ từ vựng'
                 : prefillDraft?.phrase
-                  ? 'Tạo thẻ từ cụm vừa bôi đen'
-                  : 'Thêm phiếu từ vựng mới'}
+                  ? 'Lưu cụm từ vừa bôi đen'
+                  : 'Thêm thẻ từ vựng mới'}
             </h2>
+            {prefillDraft?.phrase && !editingCard && (
+              <p className="text-xs text-[var(--fg-muted)]">
+                Đã điền sẵn cụm từ và câu gốc — bạn chỉ cần bổ sung nghĩa &amp; paraphrase
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -194,33 +196,33 @@ export function CardFormModal({
               onPlaySfx('click');
               onClose();
             }}
-            className="flex h-9 w-9 items-center justify-center border-2 border-[#111111] bg-white text-[#111111] shadow-[2px_2px_0px_0px_#111111] active:translate-x-0.5 active:translate-y-0.5"
+            className="rounded-lg p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
           >
-            <X className="h-5 w-5 stroke-[2.5]" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && (
-            <div className="border-2 border-[#111111] bg-[#FF6B4A] px-3.5 py-2.5 text-sm font-bold text-[#111111]">
-              ⚠ {error}
+            <div className="rounded-lg border border-[var(--coral-border)] bg-[var(--coral-bg)] px-3.5 py-2.5 text-xs font-medium text-[var(--coral)]">
+              {error}
             </div>
           )}
 
           {/* Phrase */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="font-mono-code text-xs font-extrabold uppercase">
-                01. TỪ VỰNG / COLLOCATION *
+              <label className="text-xs font-medium text-[var(--fg-secondary)]">
+                Từ vựng / Collocation <span className="text-[var(--coral)]">*</span>
               </label>
               {phrase.trim() && (
                 <button
                   type="button"
                   onClick={() => onSpeak(phrase, 'modal-phrase')}
-                  className="inline-flex items-center gap-1 border-2 border-[var(--border-ink)] bg-[#7CC4FF] px-2 py-0.5 font-mono-code text-xs font-bold text-[#111111]"
+                  className="inline-flex items-center gap-1 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)]"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
-                  NGHE THỬ
+                  Nghe thử
                 </button>
               )}
             </div>
@@ -230,15 +232,15 @@ export function CardFormModal({
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
               placeholder="VD: finely attuned to"
-              className="nb-input w-full px-3.5 py-2.5 font-display text-base font-bold"
+              className="ed-input font-serif-reading w-full px-3.5 py-2 text-base font-medium"
             />
           </div>
 
           {/* Meaning & Paraphrase */}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block font-mono-code text-xs font-extrabold uppercase">
-                02. NGHĨA TIẾNG VIỆT *
+              <label className="mb-1.5 block text-xs font-medium text-[var(--fg-secondary)]">
+                Nghĩa tiếng Việt <span className="text-[var(--coral)]">*</span>
               </label>
               <input
                 ref={meaningInputRef}
@@ -246,20 +248,20 @@ export function CardFormModal({
                 value={meaning}
                 onChange={(e) => setMeaning(e.target.value)}
                 placeholder="VD: nhạy bén cao độ với..."
-                className="nb-input w-full px-3.5 py-2.5 text-base sm:text-sm"
+                className="ed-input w-full px-3.5 py-2 text-base sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block font-mono-code text-xs font-extrabold uppercase">
-                03. PARAPHRASE / TỪ ĐỒNG NGHĨA
+              <label className="mb-1.5 block text-xs font-medium text-[var(--fg-secondary)]">
+                Paraphrase / Từ đồng nghĩa
               </label>
               <input
                 type="text"
                 value={paraphrase}
                 onChange={(e) => setParaphrase(e.target.value)}
                 placeholder="VD: highly sensitive to"
-                className="nb-input w-full px-3.5 py-2.5 text-base sm:text-sm"
+                className="ed-input w-full px-3.5 py-2 text-base sm:text-sm"
               />
             </div>
           </div>
@@ -267,17 +269,17 @@ export function CardFormModal({
           {/* Context Sentence */}
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="font-mono-code text-xs font-extrabold uppercase">
-                04. CÂU NGỮ CẢNH GỐC (CAMBRIDGE) *
+              <label className="text-xs font-medium text-[var(--fg-secondary)]">
+                Câu ngữ cảnh gốc (Cambridge) <span className="text-[var(--coral)]">*</span>
               </label>
               {contextSentence.trim() && (
                 <button
                   type="button"
                   onClick={() => onSpeak(contextSentence, 'modal-context')}
-                  className="inline-flex items-center gap-1 border-2 border-[var(--border-ink)] bg-[#7CC4FF] px-2 py-0.5 font-mono-code text-xs font-bold text-[#111111]"
+                  className="inline-flex items-center gap-1 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg)]"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
-                  ĐỌC CẢ CÂU
+                  Đọc cả câu
                 </button>
               )}
             </div>
@@ -285,23 +287,20 @@ export function CardFormModal({
               rows={3}
               value={contextSentence}
               onChange={(e) => setContextSentence(e.target.value)}
-              placeholder="Câu gốc trích từ bài Reading / Listening / Writing..."
-              className="nb-input font-serif-passage w-full px-3.5 py-2.5 text-base leading-relaxed"
+              placeholder="Câu gốc chứa cụm từ..."
+              className="ed-input font-serif-reading w-full px-3.5 py-2 text-[15.5px] leading-relaxed"
             />
           </div>
 
           {/* Source Metadata */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block font-mono-code text-[11px] font-bold text-[var(--ink-muted)] uppercase">
-                SÁCH (BOOK)
-              </label>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Sách</label>
               <input
                 list="cam-books-list"
                 value={book}
                 onChange={(e) => setBook(e.target.value)}
-                placeholder="Cam 21"
-                className="nb-input w-full px-2.5 py-2 font-mono-code text-sm font-bold"
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
               />
               <datalist id="cam-books-list">
                 {BOOKS.map((b) => (
@@ -311,13 +310,11 @@ export function CardFormModal({
             </div>
 
             <div>
-              <label className="mb-1 block font-mono-code text-[11px] font-bold text-[var(--ink-muted)] uppercase">
-                TEST
-              </label>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Test</label>
               <select
                 value={test}
                 onChange={(e) => setTest(e.target.value)}
-                className="nb-input w-full px-2.5 py-2 font-mono-code text-sm font-bold"
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
               >
                 {TESTS.map((t) => (
                   <option key={t} value={t}>
@@ -328,13 +325,11 @@ export function CardFormModal({
             </div>
 
             <div>
-              <label className="mb-1 block font-mono-code text-[11px] font-bold text-[var(--ink-muted)] uppercase">
-                KỸ NĂNG
-              </label>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Kỹ năng</label>
               <select
                 value={skill}
                 onChange={(e) => setSkill(e.target.value as SkillType)}
-                className="nb-input w-full px-2.5 py-2 font-mono-code text-sm font-bold"
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
               >
                 {SKILLS.map((s) => (
                   <option key={s} value={s}>
@@ -345,25 +340,23 @@ export function CardFormModal({
             </div>
 
             <div>
-              <label className="mb-1 block font-mono-code text-[11px] font-bold text-[var(--ink-muted)] uppercase">
-                PHẦN (PART)
-              </label>
+              <label className="mb-1 block text-[11px] text-[var(--fg-muted)]">Phần</label>
               <input
                 type="text"
                 value={part}
                 onChange={(e) => setPart(e.target.value)}
                 placeholder="P2 / Task 2"
-                className="nb-input w-full px-2.5 py-2 font-mono-code text-sm font-bold"
+                className="ed-input w-full px-2.5 py-1.5 text-xs"
               />
             </div>
           </div>
 
           {/* Topics */}
           <div>
-            <label className="mb-1.5 block font-mono-code text-xs font-extrabold uppercase">
-              05. CHỦ ĐỀ (TOPICS)
+            <label className="mb-1.5 block text-xs font-medium text-[var(--fg-secondary)]">
+              Chủ đề
             </label>
-            <div className="mb-2.5 flex flex-wrap gap-1.5">
+            <div className="mb-2 flex flex-wrap gap-1.5">
               {SUGGESTED_TOPICS.map((topic) => {
                 const active = topics.includes(topic);
                 return (
@@ -371,13 +364,13 @@ export function CardFormModal({
                     key={topic}
                     type="button"
                     onClick={() => toggleTopic(topic)}
-                    className={`border-2 border-[var(--border-ink)] px-2.5 py-1 font-mono-code text-xs font-bold transition-transform active:translate-y-0.5 ${
+                    className={`rounded-md px-2.5 py-1 text-xs transition ${
                       active
-                        ? 'bg-[#FFE600] text-[#111111] shadow-[2px_2px_0px_0px_var(--shadow-ink)]'
-                        : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
+                        ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--fg-secondary)] hover:text-[var(--fg)]'
                     }`}
                   >
-                    #{topic}
+                    {topic}
                   </button>
                 );
               })}
@@ -388,9 +381,9 @@ export function CardFormModal({
                     key={custom}
                     type="button"
                     onClick={() => toggleTopic(custom)}
-                    className="border-2 border-[var(--border-ink)] bg-[#FFE600] px-2.5 py-1 font-mono-code text-xs font-bold text-[#111111]"
+                    className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-medium text-[var(--accent-fg)]"
                   >
-                    #{custom} ×
+                    {custom} ×
                   </button>
                 ))}
             </div>
@@ -405,66 +398,67 @@ export function CardFormModal({
                     addCustomTopic();
                   }
                 }}
-                placeholder="Gõ chủ đề khác rồi nhấn Enter..."
-                className="nb-input flex-1 px-3 py-2 text-base sm:text-sm"
+                placeholder="Thêm chủ đề khác..."
+                className="ed-input flex-1 px-3 py-1.5 text-base sm:text-xs"
               />
               <button
                 type="button"
                 onClick={addCustomTopic}
-                className="nb-btn bg-[var(--bg-subtle)] px-4 py-2 font-mono-code text-xs font-bold"
+                className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg)]"
               >
-                + THÊM
+                Thêm
               </button>
             </div>
           </div>
 
-          {/* Writing Bank Stamp Toggle */}
+          {/* Writing Bank Toggle */}
           <button
             type="button"
             onClick={() => {
               onPlaySfx(isWritingBank ? 'toggleOff' : 'toggleOn');
               setIsWritingBank((prev) => !prev);
             }}
-            className={`flex w-full items-center justify-between border-2 border-[var(--border-ink)] p-3.5 text-left transition-colors ${
+            className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
               isWritingBank
-                ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0px_0px_var(--shadow-ink)]'
-                : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
+                ? 'border-[var(--amber-border)] bg-[var(--amber-bg)] text-[var(--amber-ink)]'
+                : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--fg-secondary)]'
             }`}
           >
-            <div className="flex items-center gap-3">
-              <Sparkles className="h-5 w-5 shrink-0 stroke-[2.2]" />
+            <div className="flex items-center gap-2.5">
+              <Bookmark
+                className="h-4 w-4 shrink-0"
+                fill={isWritingBank ? 'currentColor' : 'none'}
+              />
               <div>
-                <div className="font-display text-sm font-bold uppercase">
-                  Đưa vào Writing Bank (Band 7.0+ Task 2)
+                <div className="text-[13px] font-medium text-[var(--fg)]">
+                  Lưu vào Writing Bank (Band 7.0+)
                 </div>
-                <div className="text-xs opacity-85">
-                  Đánh dấu cụm từ học thuật ăn điểm để lọc riêng khi viết bài luận
+                <div className="text-xs text-[var(--fg-muted)]">
+                  Cụm học thuật dùng tốt cho Writing Task 2
                 </div>
               </div>
             </div>
-            <span className="border-2 border-[#111111] bg-white px-2.5 py-1 font-mono-code text-xs font-extrabold text-[#111111]">
-              {isWritingBank ? 'BẬT' : 'TẮT'}
-            </span>
+            <span className="text-xs font-semibold">{isWritingBank ? 'Đã chọn' : 'Tắt'}</span>
           </button>
 
-          {/* Submit Row */}
-          <div className="flex items-center justify-end gap-3 border-t-2 border-[var(--border-ink)] pt-4">
+          {/* Footer */}
+          <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] pt-4">
             <button
               type="button"
               onClick={() => {
                 onPlaySfx('click');
                 onClose();
               }}
-              className="nb-btn bg-[var(--bg-subtle)] px-4 py-2.5 font-mono-code text-xs font-bold uppercase"
+              className="rounded-lg px-4 py-2 text-[13px] font-medium text-[var(--fg-secondary)] hover:bg-[var(--surface-subtle)]"
             >
-              HỦY BỎ
+              Hủy
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="nb-btn bg-[#7BF1A8] px-6 py-2.5 font-display text-sm font-bold tracking-wide text-[#111111] uppercase"
+              className="rounded-lg bg-[var(--accent)] px-5 py-2 text-[13px] font-medium text-[var(--accent-fg)] disabled:opacity-50"
             >
-              {editingCard ? 'LƯU CẬP NHẬT' : 'ĐÓNG DẤU & LƯU THẺ'}
+              {editingCard ? 'Lưu thay đổi' : 'Lưu thẻ'}
             </button>
           </div>
         </form>

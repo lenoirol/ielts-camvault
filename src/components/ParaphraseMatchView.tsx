@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  Check,
-  RotateCcw,
-  Sparkles,
-  Timer,
-  Trophy,
-  Volume2,
-} from 'lucide-react';
+import { Bookmark, Check, RotateCcw, Volume2 } from 'lucide-react';
 import type { SfxType } from '../hooks/useSfx';
 import type { VocabCard } from '../types/vocab';
 
@@ -60,7 +53,7 @@ export function ParaphraseMatchView({
           picked.map((c) => ({
             cardId: c.id,
             label: c.phrase,
-            subLabel: `${c.source.book} • ${c.source.skill}`,
+            subLabel: `${c.source.book} · ${c.source.skill}`,
           }))
         )
       );
@@ -69,7 +62,7 @@ export function ParaphraseMatchView({
           picked.map((c) => ({
             cardId: c.id,
             label: c.paraphrase.trim() ? c.paraphrase : c.meaning,
-            subLabel: c.paraphrase.trim() ? 'PARAPHRASE' : 'NGHĨA VIỆT',
+            subLabel: c.paraphrase.trim() ? 'Paraphrase' : 'Nghĩa Việt',
           }))
         )
       );
@@ -118,7 +111,7 @@ export function ParaphraseMatchView({
         setWrongPair(null);
         setSelectedLeft(null);
         setSelectedRight(null);
-      }, 520);
+      }, 480);
     }
   };
 
@@ -144,9 +137,9 @@ export function ParaphraseMatchView({
 
   if (cards.length < 2) {
     return (
-      <div className="nb-surface p-10 text-center">
-        <p className="font-display text-lg font-bold">
-          Cần ít nhất 2 thẻ trong kho để mở màn chơi Paraphrase Match.
+      <div className="ed-card mx-auto max-w-xl p-10 text-center">
+        <p className="text-[15px] text-[var(--fg)]">
+          Cần tối thiểu 2 thẻ từ vựng trong sổ tay để luyện nối cặp từ đồng nghĩa.
         </p>
       </div>
     );
@@ -155,101 +148,87 @@ export function ParaphraseMatchView({
   const accuracy = attempts > 0 ? Math.round((matchedIds.size / attempts) * 100) : 100;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      {/* Arcade Match Scoreboard */}
-      <section className="nb-surface p-4 sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <span className="border-2 border-[#111111] bg-[#FFE600] px-2.5 py-0.5 font-mono-code text-xs font-extrabold text-[#111111]">
-              SPEED DRILL // PARAPHRASE MATCH
-            </span>
-            <h2 className="font-display mt-1.5 text-lg font-bold sm:text-xl">
-              Nối nhanh cặp Cụm từ gốc &amp; Paraphrase tương đương
-            </h2>
-          </div>
+    <div className="mx-auto max-w-3xl space-y-5">
+      {/* Clean Header */}
+      <section className="flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="font-serif-reading text-xl font-semibold text-[var(--fg)] sm:text-2xl">
+            Nối cặp Paraphrase
+          </h1>
+          <p className="tabular-nums mt-0.5 text-[13px] text-[var(--fg-secondary)]">
+            Đã nối {matchedIds.size}/{roundCards.length} · Thời gian {elapsedSec}s · Chính xác {accuracy}%
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Digital Readout */}
-            <div className="flex items-center gap-3 border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)] px-3 py-1.5 font-mono-code text-xs font-extrabold">
-              <span className="inline-flex items-center gap-1">
-                <Timer className="h-3.5 w-3.5" />
-                {elapsedSec}S
-              </span>
-              <span>|</span>
-              <span>
-                {matchedIds.size}/{roundCards.length} CẶP
-              </span>
-              <span>|</span>
-              <span className="bg-[#7BF1A8] px-1.5 text-[#111111]">{accuracy}%</span>
-            </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              onPlaySfx(onlyWritingBank ? 'toggleOff' : 'toggleOn');
+              setOnlyWritingBank((prev) => !prev);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              onlyWritingBank
+                ? 'border-[var(--amber-border)] bg-[var(--amber-bg)] text-[var(--amber-ink)]'
+                : 'border-[var(--border-strong)] bg-[var(--surface)] text-[var(--fg-secondary)] hover:text-[var(--fg)]'
+            }`}
+          >
+            <Bookmark className="h-3.5 w-3.5" />
+            Writing 7.0+
+          </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySfx(onlyWritingBank ? 'toggleOff' : 'toggleOn');
-                setOnlyWritingBank((prev) => !prev);
-              }}
-              className={`nb-btn inline-flex items-center gap-1 px-3 py-1.5 font-mono-code text-xs font-extrabold ${
-                onlyWritingBank
-                  ? 'bg-[#FFE600] text-[#111111]'
-                  : 'bg-[var(--bg-card)] text-[var(--ink)]'
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              WRITING 7.0+
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySfx('click');
-                startNewRound(onlyWritingBank);
-              }}
-              className="nb-btn inline-flex items-center gap-1.5 bg-[#7CC4FF] px-3.5 py-1.5 font-mono-code text-xs font-extrabold text-[#111111]"
-            >
-              <RotateCcw className="h-3.5 w-3.5 stroke-[2.5]" />
-              VÁN MỚI
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              onPlaySfx('click');
+              startNewRound(onlyWritingBank);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:bg-[var(--surface-subtle)]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Đổi 5 thẻ
+          </button>
         </div>
       </section>
 
       {isFinished ? (
-        <section className="nb-surface-lg p-6 sm:p-8">
+        <section className="ed-card p-6 sm:p-8">
           <div className="text-center">
-            <div className="mx-auto inline-flex h-14 w-14 items-center justify-center border-[3px] border-[#111111] bg-[#FFE600] text-[#111111] shadow-[4px_4px_0px_0px_var(--shadow-ink)]">
-              <Trophy className="h-7 w-7 stroke-[2.4]" />
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sage-bg)] text-[var(--sage)]">
+              <Check className="h-5 w-5" />
             </div>
-            <h3 className="font-display mt-4 text-2xl font-bold uppercase">
-              XUẤT SẮC! HOÀN TẤT TRONG {elapsedSec} GIÂY
+            <h3 className="font-serif-reading mt-3 text-xl font-semibold text-[var(--fg)]">
+              Hoàn thành trong {elapsedSec} giây
             </h3>
-            <p className="mt-1 font-mono-code text-xs font-bold text-[var(--ink-muted)]">
-              ĐỘ CHÍNH XÁC: {accuracy}% ({roundCards.length} CẶP / {attempts} LƯỢT BẤM)
+            <p className="mt-1 text-xs text-[var(--fg-muted)]">
+              Độ chính xác {accuracy}% ({roundCards.length} cặp / {attempts} lượt chọn)
             </p>
           </div>
 
-          <div className="mt-6 divide-y-2 divide-[var(--border-ink)] border-2 border-[var(--border-ink)] bg-[var(--bg-subtle)]">
+          <div className="mt-6 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-4">
             {roundCards.map((c) => (
               <div
                 key={c.id}
-                className="flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-1 py-3 sm:flex-row sm:items-center"
               >
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => onSpeak(c.phrase, `match-win-${c.id}`)}
-                    className="border-2 border-[#111111] bg-[#7CC4FF] p-1.5 text-[#111111]"
+                    className="rounded-full p-1 text-[var(--fg-muted)] hover:bg-[var(--surface)] hover:text-[var(--fg)]"
                   >
                     <Volume2 className="h-3.5 w-3.5" />
                   </button>
-                  <span className="font-display text-base font-bold">{c.phrase}</span>
+                  <span className="font-serif-reading text-[15.5px] font-semibold text-[var(--fg)]">
+                    {c.phrase}
+                  </span>
                 </div>
-                <div className="text-sm font-semibold sm:text-right">
-                  <span className="border border-[#111111] bg-[#7BF1A8] px-2 py-0.5 font-bold text-[#111111]">
+                <div className="text-[13.5px] sm:text-right">
+                  <span className="font-medium text-[var(--sage)]">
                     ≈ {c.paraphrase || c.meaning}
                   </span>
                   {c.paraphrase && (
-                    <span className="ml-2 text-xs text-[var(--ink-muted)]">
+                    <span className="ml-2 text-xs text-[var(--fg-muted)]">
                       ({c.meaning})
                     </span>
                   )}
@@ -265,22 +244,21 @@ export function ParaphraseMatchView({
                 onPlaySfx('click');
                 startNewRound(onlyWritingBank);
               }}
-              className="nb-btn inline-flex items-center gap-2 bg-[#FFE600] px-6 py-3 font-mono-code text-xs font-extrabold text-[#111111] uppercase"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-[13px] font-medium text-[var(--accent-fg)]"
             >
-              <RotateCcw className="h-4 w-4 stroke-[2.5]" />
-              CHƠI TIẾP 5 CẶP KHÁC
+              <RotateCcw className="h-3.5 w-3.5" />
+              Tiếp tục 5 cặp khác
             </button>
           </div>
         </section>
       ) : (
-        /* Side-by-side 2-column grid on BOTH mobile & desktop so user never has to scroll up/down to match */
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-5">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
           {/* Left Column: Phrases */}
           <div className="space-y-2.5">
-            <div className="border-2 border-[var(--border-ink)] bg-[#7CC4FF] px-2.5 py-1.5 font-mono-code text-[11px] font-extrabold text-[#111111] uppercase sm:text-xs">
-              CỘT A // CỤM TỪ GỐC
+            <div className="px-1 text-xs font-medium text-[var(--fg-muted)]">
+              Cụm từ trong bài
             </div>
-            {leftItems.map((item, idx) => {
+            {leftItems.map((item) => {
               const isMatched = matchedIds.has(item.cardId);
               const isSelected = selectedLeft === item.cardId;
               const isWrong = wrongPair?.left === item.cardId;
@@ -297,23 +275,25 @@ export function ParaphraseMatchView({
                       handleSelectLeft(item.cardId);
                     }
                   }}
-                  className={`flex min-h-[76px] items-center justify-between gap-2 p-2.5 sm:min-h-[84px] sm:p-4 ${
+                  className={`flex min-h-[72px] cursor-pointer items-center justify-between gap-2 rounded-xl border p-3 transition sm:min-h-[78px] sm:p-4 ${
                     isMatched
-                      ? 'border-2 border-[var(--border-ink)] bg-[#7BF1A8] text-[#111111] opacity-65'
+                      ? 'cursor-default border-[var(--sage-border)] bg-[var(--sage-bg)] text-[var(--sage)] opacity-60'
                       : isWrong
-                        ? 'animate-nb-shake border-[3px] border-[#111111] bg-[#FF6B4A] text-[#111111]'
+                        ? 'animate-ed-shake border-[var(--coral-border)] bg-[var(--coral-bg)] text-[var(--coral)]'
                         : isSelected
-                          ? 'nb-btn-pressed bg-[#FFE600] text-[#111111]'
-                          : 'nb-btn bg-[var(--bg-card)] text-[var(--ink)]'
+                          ? 'border-[var(--fg)] bg-[var(--surface-subtle)] ring-1 ring-[var(--fg)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="font-mono-code text-[10px] font-bold opacity-70">
-                      A{idx + 1} • {item.subLabel}
-                    </div>
-                    <div className="font-display mt-0.5 text-[13.5px] leading-snug font-bold wrap-break-word sm:text-base">
+                    <div className="font-serif-reading text-[14px] leading-snug font-semibold wrap-break-word sm:text-[16px]">
                       {item.label}
                     </div>
+                    {item.subLabel && (
+                      <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+                        {item.subLabel}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
@@ -324,11 +304,11 @@ export function ParaphraseMatchView({
                         onSpeak(item.label, `match-left-${item.cardId}`);
                       }}
                       title="Nghe phát âm"
-                      className="hidden border border-[var(--border-ink)] bg-[var(--bg-subtle)] p-1.5 text-[var(--ink)] hover:bg-[#7CC4FF] hover:text-[#111111] sm:inline-flex"
+                      className="hidden rounded-full p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)] sm:inline-flex"
                     >
                       <Volume2 className="h-3.5 w-3.5" />
                     </button>
-                    {isMatched && <Check className="h-4 w-4 stroke-[3]" />}
+                    {isMatched && <Check className="h-4 w-4" />}
                   </div>
                 </div>
               );
@@ -337,10 +317,10 @@ export function ParaphraseMatchView({
 
           {/* Right Column: Paraphrases / Meanings */}
           <div className="space-y-2.5">
-            <div className="border-2 border-[var(--border-ink)] bg-[#DFB8FF] px-2.5 py-1.5 font-mono-code text-[11px] font-extrabold text-[#111111] uppercase sm:text-xs">
-              CỘT B // PARAPHRASE
+            <div className="px-1 text-xs font-medium text-[var(--fg-muted)]">
+              Cách diễn đạt tương đương
             </div>
-            {rightItems.map((item, idx) => {
+            {rightItems.map((item) => {
               const isMatched = matchedIds.has(item.cardId);
               const isSelected = selectedRight === item.cardId;
               const isWrong = wrongPair?.right === item.cardId;
@@ -351,25 +331,27 @@ export function ParaphraseMatchView({
                   type="button"
                   disabled={isMatched}
                   onClick={() => handleSelectRight(item.cardId)}
-                  className={`flex min-h-[76px] w-full items-center justify-between gap-2 p-2.5 text-left sm:min-h-[84px] sm:p-4 ${
+                  className={`flex min-h-[72px] w-full items-center justify-between gap-2 rounded-xl border p-3 text-left transition sm:min-h-[78px] sm:p-4 ${
                     isMatched
-                      ? 'border-2 border-[var(--border-ink)] bg-[#7BF1A8] text-[#111111] opacity-65'
+                      ? 'cursor-default border-[var(--sage-border)] bg-[var(--sage-bg)] text-[var(--sage)] opacity-60'
                       : isWrong
-                        ? 'animate-nb-shake border-[3px] border-[#111111] bg-[#FF6B4A] text-[#111111]'
+                        ? 'animate-ed-shake border-[var(--coral-border)] bg-[var(--coral-bg)] text-[var(--coral)]'
                         : isSelected
-                          ? 'nb-btn-pressed bg-[#FFE600] text-[#111111]'
-                          : 'nb-btn bg-[var(--bg-card)] text-[var(--ink)]'
+                          ? 'border-[var(--fg)] bg-[var(--surface-subtle)] ring-1 ring-[var(--fg)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="font-mono-code text-[10px] font-bold opacity-70">
-                      B{idx + 1} • {item.subLabel}
-                    </div>
-                    <div className="mt-0.5 text-[13px] leading-snug font-semibold wrap-break-word sm:text-[15px]">
+                    <div className="text-[13px] leading-snug font-medium wrap-break-word sm:text-[14.5px]">
                       {item.label}
                     </div>
+                    {item.subLabel && (
+                      <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+                        {item.subLabel}
+                      </div>
+                    )}
                   </div>
-                  {isMatched && <Check className="h-4 w-4 shrink-0 stroke-[3]" />}
+                  {isMatched && <Check className="h-4 w-4 shrink-0" />}
                 </button>
               );
             })}

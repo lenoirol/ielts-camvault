@@ -3,32 +3,66 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-desk: #f3efe6;
-  --bg-card: #fffdf9;
-  --bg-subtle: #eae4d7;
-  --ink: #111111;
-  --ink-muted: #4a4740;
-  --border-ink: #111111;
-  --shadow-ink: #111111;
-  --dot-grid: rgba(17, 17, 17, 0.13);
+  /* Warm Editorial Minimalism — Light ("Readwise / Mochi Warm Paper") */
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --surface-subtle: #f1eee7;
+  --surface-hover: #ebe7de;
 
-  /* Neo-Brutalist High-Contrast Accents (Always pair bright fills with #111111 ink!) */
-  --nb-yellow: #ffe600;
-  --nb-mint: #7bf1a8;
-  --nb-coral: #ff6b4a;
-  --nb-sky: #7cc4ff;
-  --nb-lilac: #dfb8ff;
+  --fg: #1c1a17;
+  --fg-secondary: #524d45;
+  --fg-muted: #878075;
+
+  --border: #e6e1d6;
+  --border-strong: #d3cdc0;
+
+  /* Calm, natural study accents */
+  --accent: #1c1a17;
+  --accent-fg: #faf8f4;
+
+  --sage: #2b5c43;
+  --sage-bg: #eaf3ed;
+  --sage-border: #cbe2d3;
+
+  --amber-ink: #7a5411;
+  --amber-bg: #f8eed1;
+  --amber-border: #ead79f;
+  --marker-bg: #f6e7b2;
+
+  --coral: #a8422b;
+  --coral-bg: #faeae6;
+  --coral-border: #eec9c0;
 }
 
 .dark {
-  --bg-desk: #131312;
-  --bg-card: #1d1d1b;
-  --bg-subtle: #282825;
-  --ink: #f5f2eb;
-  --ink-muted: #b8b3a8;
-  --border-ink: #ece8df;
-  --shadow-ink: #000000;
-  --dot-grid: rgba(245, 242, 235, 0.1);
+  /* Warm Editorial Minimalism — Dark ("Things 3 / Kindle Night Slate") */
+  --bg: #141413;
+  --surface: #1c1c1a;
+  --surface-subtle: #242320;
+  --surface-hover: #2d2c28;
+
+  --fg: #ede9e1;
+  --fg-secondary: #b3ada2;
+  --fg-muted: #78736a;
+
+  --border: #2c2b27;
+  --border-strong: #3d3b36;
+
+  --accent: #ede9e1;
+  --accent-fg: #141413;
+
+  --sage: #8fd1ab;
+  --sage-bg: rgba(74, 158, 113, 0.14);
+  --sage-border: rgba(114, 196, 150, 0.25);
+
+  --amber-ink: #ebd089;
+  --amber-bg: rgba(226, 185, 84, 0.13);
+  --amber-border: rgba(226, 185, 84, 0.26);
+  --marker-bg: rgba(228, 189, 88, 0.22);
+
+  --coral: #f09580;
+  --coral-bg: rgba(212, 92, 66, 0.15);
+  --coral-border: rgba(212, 92, 66, 0.28);
 }
 
 @layer base {
@@ -38,13 +72,12 @@
   }
 
   body {
-    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--bg-desk);
-    background-image: radial-gradient(var(--dot-grid) 1.15px, transparent 1.15px);
-    background-size: 20px 20px;
-    color: var(--ink);
+    font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg);
+    color: var(--fg);
     min-height: 100dvh;
     overscroll-behavior-y: none;
+    line-height: 1.6;
   }
 
   button,
@@ -54,14 +87,14 @@
   }
 
   ::selection {
-    background-color: #ffe600;
-    color: #111111;
+    background-color: var(--marker-bg);
+    color: var(--fg);
   }
 }
 
-/* Safe-area utilities for iOS Notch / Dynamic Island & Home Indicator */
+/* Safe-area utilities for Mobile PWA */
 .pt-safe-header {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-top: max(0.65rem, env(safe-area-inset-top));
 }
 
 .pb-safe-dock {
@@ -69,7 +102,7 @@
 }
 
 .pb-safe-main {
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 768px) {
@@ -78,121 +111,63 @@
   }
 }
 
-/* Typography Utilities */
-.font-display {
-  font-family: 'Space Grotesk', 'Be Vietnam Pro', sans-serif;
+/* Literary Serif for English Passages & Context Sentences */
+.font-serif-reading {
+  font-family: 'Literata', Georgia, Cambria, 'Times New Roman', serif;
 }
 
-.font-mono-code {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.font-serif-passage {
-  font-family: 'Literata', Georgia, Cambria, serif;
+/* Clean Editorial Surfaces */
+.ed-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
-/* Brutalist Structural Surfaces */
-.nb-surface {
-  background-color: var(--bg-card);
-  color: var(--ink);
-  border: 2.5px solid var(--border-ink);
-  box-shadow: 4px 4px 0px 0px var(--shadow-ink);
+.ed-inset {
+  background-color: var(--surface-subtle);
+  border-radius: 9px;
 }
 
-.nb-surface-lg {
-  background-color: var(--bg-card);
-  color: var(--ink);
-  border: 3px solid var(--border-ink);
-  box-shadow: 6px 6px 0px 0px var(--shadow-ink);
+.ed-input {
+  background-color: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.nb-surface-flat {
-  background-color: var(--bg-card);
-  color: var(--ink);
-  border: 2px solid var(--border-ink);
-}
-
-.nb-subtle {
-  background-color: var(--bg-subtle);
-  border: 2px solid var(--border-ink);
-}
-
-/* Tactile Mechanical Button */
-.nb-btn {
-  border: 2px solid var(--border-ink);
-  box-shadow: 3px 3px 0px 0px var(--shadow-ink);
-  transition:
-    transform 80ms cubic-bezier(0.2, 0, 0, 1),
-    box-shadow 80ms cubic-bezier(0.2, 0, 0, 1),
-    background-color 100ms ease;
-  cursor: pointer;
-  user-select: none;
-}
-
-.nb-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px 0px var(--shadow-ink);
-}
-
-.nb-btn:active:not(:disabled) {
-  transform: translate(3px, 3px);
-  box-shadow: 0px 0px 0px 0px var(--shadow-ink);
-}
-
-.nb-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-/* Pressed / Active Tab state */
-.nb-btn-pressed {
-  border: 2px solid var(--border-ink);
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px 0px var(--shadow-ink);
-}
-
-/* Brutalist Input Field */
-.nb-input {
-  background-color: var(--bg-card);
-  color: var(--ink);
-  border: 2px solid var(--border-ink);
-  transition: box-shadow 100ms ease, background-color 100ms ease;
-}
-
-.nb-input:focus {
+.ed-input:focus {
   outline: none;
-  box-shadow: 3px 3px 0px 0px #ffe600;
+  border-color: var(--fg-secondary);
+  box-shadow: 0 0 0 3px rgba(135, 128, 117, 0.14);
 }
 
-.dark .nb-input:focus {
-  box-shadow: 3px 3px 0px 0px #ffe600;
-  border-color: #ffe600;
-}
-
-/* Shake animation for mismatch */
-@keyframes nb-shake {
+/* Gentle mismatch shake */
+@keyframes ed-shake {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5px); }
-  40% { transform: translateX(5px); }
-  60% { transform: translateX(-4px); }
-  80% { transform: translateX(4px); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
 }
 
-.animate-nb-shake {
-  animation: nb-shake 0.35s ease-in-out;
+.animate-ed-shake {
+  animation: ed-shake 0.26s ease-in-out;
 }
 
-/* Custom brutalist scrollbar */
+/* Quiet scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-subtle);
-  border-left: 2px solid var(--border-ink);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-ink);
+  background: var(--border-strong);
+  border-radius: 9999px;
 }

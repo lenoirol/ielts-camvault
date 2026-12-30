@@ -21,10 +21,9 @@ export function useTheme() {
     }
     localStorage.setItem(THEME_KEY, theme);
 
-    // Sync mobile PWA status bar color with current Brutalist card header
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#1d1d1b' : '#fffdf9');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#141413' : '#f8f6f1');
     }
   }, [theme]);
 

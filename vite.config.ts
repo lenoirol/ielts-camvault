@@ -12,17 +12,17 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         id: '/',
-        name: 'IELTS CamVault — Kho Từ Vựng & Paraphrase',
+        name: 'IELTS CamVault — Sổ tay Từ vựng & Paraphrase',
         short_name: 'CamVault',
         description:
-          'Lưu trữ và ôn tập Collocation, Paraphrase & Cloze Test từ Cambridge IELTS theo phong cách Neo-Brutalism.',
+          'Sổ tay tối giản lưu trữ và ôn tập Collocation, Paraphrase & Cloze Test từ bộ đề Cambridge IELTS.',
         lang: 'vi',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#F3EFE6',
-        theme_color: '#F3EFE6',
+        background_color: '#F8F6F1',
+        theme_color: '#F8F6F1',
         categories: ['education', 'productivity', 'books'],
         icons: [
           {
@@ -46,23 +46,23 @@ export default defineConfig({
         ],
         shortcuts: [
           {
-            name: 'Ôn tập Cloze SRS',
-            short_name: 'Ôn Cloze',
+            name: 'Ôn tập Cloze',
+            short_name: 'Ôn tập',
             description: 'Mở nhanh chế độ điền từ Cloze Test',
             url: '/?view=review',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },
           {
-            name: 'Đọc & Bôi đen tạo thẻ',
-            short_name: 'Reader',
+            name: 'Đọc & Tạo thẻ',
+            short_name: 'Passage Reader',
             description: 'Dán đoạn đọc Cambridge và bôi đen cụm từ',
             url: '/?view=reader',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },
           {
-            name: 'Paraphrase Match',
+            name: 'Nối từ Paraphrase',
             short_name: 'Nối từ',
-            description: 'Chơi nhanh mini-game nối từ đồng nghĩa',
+            description: 'Luyện phản xạ nối từ đồng nghĩa',
             url: '/?view=match',
             icons: [{ src: '/pwa-192x192.png', sizes: '192x192' }],
           },

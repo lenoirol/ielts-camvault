@@ -1,6 +1,6 @@
-# IELTS CAMVAULT // 21
+# IELTS CamVault
 
-Ứng dụng web cá nhân lưu trữ và ôn tập **từ vựng, collocation, cặp paraphrase và câu ngữ cảnh** trích từ bộ đề **Cambridge IELTS** (mặc định nạp sẵn dữ liệu mẫu từ *Cambridge IELTS 21*), thiết kế theo phong cách **Archival Neo-Brutalism** đi kèm hiệu ứng âm thanh cơ học thời gian thực (**Web Audio API SFX**).
+Sổ tay web cá nhân lưu trữ và ôn tập **từ vựng, collocation, cặp paraphrase và câu ngữ cảnh** trích từ bộ đề **Cambridge IELTS** (mặc định nạp sẵn dữ liệu mẫu từ *Cambridge IELTS 21*), thiết kế theo phong cách **Warm Editorial Minimalism** (lấy cảm hứng từ Readwise Reader, Mochi Cards & Things 3), hỗ trợ **Mobile PWA Offline** và âm thanh chạm êm nhẹ (**Web Audio API**).
 
 ## Tính năng chính
 

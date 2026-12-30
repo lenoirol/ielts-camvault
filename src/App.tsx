@@ -63,7 +63,7 @@ export function App() {
     setToast(msg);
     window.setTimeout(() => {
       setToast((prev) => (prev === msg ? null : prev));
-    }, 2600);
+    }, 2400);
   };
 
   const handleOpenNewCard = () => {
@@ -87,17 +87,17 @@ export function App() {
   const handleSaveCard = async (draft: VocabCardDraft, editId?: string) => {
     if (editId) {
       await updateCard(editId, draft);
-      showToast(`ĐÃ CẬP NHẬT "${draft.phrase.toUpperCase()}"`);
+      showToast(`Đã cập nhật “${draft.phrase}”`);
     } else {
       await addCard(draft);
-      showToast(`ĐÃ ĐÓNG DẤU LƯU "${draft.phrase.toUpperCase()}"`);
+      showToast(`Đã lưu “${draft.phrase}” vào sổ tay`);
     }
   };
 
   const handleExport = () => {
     exportJson();
     playSfx('stamp');
-    showToast(`ĐÃ XUẤT ${cards.length} THẺ RA FILE JSON`);
+    showToast(`Đã xuất ${cards.length} thẻ ra file JSON`);
   };
 
   const handleOpenPwaInstall = async () => {
@@ -105,7 +105,7 @@ export function App() {
       const accepted = await triggerNativeInstall();
       if (accepted) {
         playSfx('fanfare');
-        showToast('ĐÃ CÀI ĐẶT CAMVAULT PWA!');
+        showToast('Đã cài đặt CamVault ra màn hình chính');
       }
       return;
     }
@@ -133,10 +133,10 @@ export function App() {
         onOpenPwaModal={handleOpenPwaInstall}
       />
 
-      <main className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-7">
+      <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6 sm:pt-8">
         {isLoading ? (
-          <div className="nb-surface py-16 text-center font-mono-code text-xs font-extrabold uppercase">
-            ĐANG TẢI KHO LƯU TRỮ CAMVAULT...
+          <div className="py-20 text-center text-sm text-[var(--fg-muted)]">
+            Đang mở sổ tay...
           </div>
         ) : (
           <>
@@ -150,7 +150,7 @@ export function App() {
                 onEditCard={handleOpenEditCard}
                 onDeleteCard={(id) => {
                   deleteCard(id);
-                  showToast('ĐÃ XÓA PHIẾU TỪ KHỎI KHO');
+                  showToast('Đã xóa thẻ khỏi sổ tay');
                 }}
                 onToggleWritingBank={toggleWritingBank}
                 onOpenNewCard={handleOpenNewCard}
@@ -221,11 +221,11 @@ export function App() {
       {toast && (
         <div
           style={{
-            bottom: 'calc(4.6rem + env(safe-area-inset-bottom))',
+            bottom: 'calc(4.5rem + env(safe-area-inset-bottom))',
           }}
-          className="fixed right-3 z-50 border-[3px] border-[#111111] bg-[#FFE600] px-4 py-2.5 font-mono-code text-xs font-extrabold text-[#111111] shadow-[4px_4px_0px_0px_#111111] md:right-6 md:!bottom-6"
+          className="fixed right-4 z-50 rounded-full bg-[#1C1A17] px-4 py-2 text-xs font-medium text-[#FAF8F4] shadow-md md:right-6 md:!bottom-6 dark:border dark:border-[var(--border-strong)]"
         >
-          ■ {toast}
+          {toast}
         </div>
       )}
     </div>

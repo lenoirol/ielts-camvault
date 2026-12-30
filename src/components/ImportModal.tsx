@@ -27,7 +27,7 @@ export function ImportModal({ isOpen, onClose, onImport, onPlaySfx }: ImportModa
       const text = await file.text();
       const count = await onImport(text, mode);
       onPlaySfx('fanfare');
-      setSuccessMsg(`ĐÃ NHẬP THÀNH CÔNG ${count} THẺ TỪ "${file.name}".`);
+      setSuccessMsg(`Đã khôi phục ${count} thẻ từ "${file.name}".`);
       setTimeout(() => {
         setSuccessMsg('');
         onClose();
@@ -44,19 +44,21 @@ export function ImportModal({ isOpen, onClose, onImport, onPlaySfx }: ImportModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="nb-surface-lg w-full max-w-md overflow-hidden border-x-0 border-b-0 pb-[env(safe-area-inset-bottom)] sm:border-[3px] sm:pb-0"
+        className="ed-card w-full max-w-md rounded-b-none p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-xl sm:rounded-xl sm:pb-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b-[3px] border-[var(--border-ink)] bg-[#7CC4FF] px-5 py-3.5 text-[#111111]">
+        <div className="mb-4 flex items-center justify-between">
           <div>
-            <div className="font-mono-code text-[11px] font-extrabold">BACKUP // RESTORE</div>
-            <h3 className="font-display text-base font-bold uppercase">
-              Import JSON vào CamVault
+            <h3 className="font-serif-reading text-lg font-semibold text-[var(--fg)]">
+              Khôi phục dữ liệu (Import JSON)
             </h3>
+            <p className="text-xs text-[var(--fg-muted)]">
+              Nhập file sao lưu `.json` của IELTS CamVault
+            </p>
           </div>
           <button
             type="button"
@@ -64,81 +66,81 @@ export function ImportModal({ isOpen, onClose, onImport, onPlaySfx }: ImportModa
               onPlaySfx('click');
               onClose();
             }}
-            className="flex h-8 w-8 items-center justify-center border-2 border-[#111111] bg-white text-[#111111]"
+            className="rounded-lg p-1.5 text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)]"
           >
-            <X className="h-4 w-4 stroke-[2.5]" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySfx('click');
-                setMode('merge');
-              }}
-              className={`border-2 border-[var(--border-ink)] p-3 text-left ${
-                mode === 'merge'
-                  ? 'bg-[#FFE600] text-[#111111] shadow-[3px_3px_0px_0px_var(--shadow-ink)]'
-                  : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-              }`}
-            >
-              <div className="font-display text-xs font-bold uppercase">GỘP THÊM (MERGE)</div>
-              <div className="mt-1 text-xs opacity-85">Giữ thẻ cũ, cập nhật và thêm thẻ mới</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                onPlaySfx('click');
-                setMode('replace');
-              }}
-              className={`border-2 border-[var(--border-ink)] p-3 text-left ${
-                mode === 'replace'
-                  ? 'bg-[#FF6B4A] text-[#111111] shadow-[3px_3px_0px_0px_var(--shadow-ink)]'
-                  : 'bg-[var(--bg-subtle)] text-[var(--ink)]'
-              }`}
-            >
-              <div className="font-display text-xs font-bold uppercase">GHI ĐÈ (REPLACE)</div>
-              <div className="mt-1 text-xs opacity-85">Thay toàn bộ kho bằng file backup</div>
-            </button>
-          </div>
-
-          {error && (
-            <div className="border-2 border-[#111111] bg-[#FF6B4A] px-3 py-2 text-xs font-bold text-[#111111]">
-              ⚠ {error}
+        <div className="mb-4 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              onPlaySfx('click');
+              setMode('merge');
+            }}
+            className={`rounded-xl border p-3 text-left transition ${
+              mode === 'merge'
+                ? 'border-[var(--fg)] bg-[var(--surface-subtle)]'
+                : 'border-[var(--border)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <div className="text-xs font-semibold text-[var(--fg)]">Gộp thêm</div>
+            <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+              Giữ thẻ cũ và thêm thẻ mới
             </div>
-          )}
-
-          {successMsg && (
-            <div className="border-2 border-[#111111] bg-[#7BF1A8] px-3 py-2 font-mono-code text-xs font-extrabold text-[#111111]">
-              ✓ {successMsg}
-            </div>
-          )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleFileChange}
-            className="hidden"
-          />
+          </button>
 
           <button
             type="button"
             onClick={() => {
               onPlaySfx('click');
-              fileInputRef.current?.click();
+              setMode('replace');
             }}
-            className="nb-btn flex w-full flex-col items-center justify-center gap-2 bg-[var(--bg-subtle)] py-8"
+            className={`rounded-xl border p-3 text-left transition ${
+              mode === 'replace'
+                ? 'border-[var(--coral)] bg-[var(--coral-bg)]'
+                : 'border-[var(--border)] hover:border-[var(--border-strong)]'
+            }`}
           >
-            <FileUp className="h-7 w-7 stroke-[2.2]" />
-            <span className="font-display text-sm font-bold uppercase">
-              CHỌN FILE .JSON TỪ MÁY TÍNH
-            </span>
+            <div className="text-xs font-semibold text-[var(--fg)]">Ghi đè</div>
+            <div className="mt-0.5 text-[11px] text-[var(--fg-muted)]">
+              Thay toàn bộ bằng file backup
+            </div>
           </button>
         </div>
+
+        {error && (
+          <div className="mb-3 rounded-lg border border-[var(--coral-border)] bg-[var(--coral-bg)] px-3 py-2 text-xs text-[var(--coral)]">
+            {error}
+          </div>
+        )}
+
+        {successMsg && (
+          <div className="mb-3 rounded-lg border border-[var(--sage-border)] bg-[var(--sage-bg)] px-3 py-2 text-xs font-medium text-[var(--sage)]">
+            {successMsg}
+          </div>
+        )}
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json,application/json"
+          onChange={handleFileChange}
+          className="hidden"
+        />
+
+        <button
+          type="button"
+          onClick={() => {
+            onPlaySfx('click');
+            fileInputRef.current?.click();
+          }}
+          className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] py-7 text-xs font-medium text-[var(--fg-secondary)] transition hover:border-[var(--fg-secondary)] hover:text-[var(--fg)]"
+        >
+          <FileUp className="h-5 w-5" />
+          <span>Chọn file .json từ thiết bị</span>
+        </button>
       </div>
     </div>
   );
